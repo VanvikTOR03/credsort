@@ -40,7 +40,7 @@ The whole run is planned up front from a seed and played back on a clock in the 
 
 ## Consequences
 
-**Positive:** the audience sees the whole market working in about two minutes; numbers are plausible and repeatable; runs offline with no backend load; every screen says the market is simulated.
+**Positive:** the audience sees the whole market working in about one minute; numbers are plausible and repeatable; runs offline with no backend load; every screen says the market is simulated.
 
 **Negative / trade-offs:** the simulation does not exercise the real services, so it proves the concept, not the code (the walkthrough and end-to-end tests do that). The pricing formula and appetites are illustrative assumptions, not market data; results must not be quoted as forecasts. The rules live in the web app and can drift from the marketplace's real matching; change both together.
 

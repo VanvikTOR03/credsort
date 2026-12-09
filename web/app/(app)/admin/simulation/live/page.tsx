@@ -5,7 +5,7 @@ import { UNLOCK_FEE, companyById, lenderById, type SimEvent } from "@/lib/simula
 import { chf } from "@/lib/format";
 
 const short = (id: string) => companyById[id].name.replace(/ (AG|GmbH|SA)$/, "");
-const HOLD = 1500; // ms a finished request stays in focus before the next one takes over
+const HOLD = 1000; // ms a finished request stays in focus before the next one takes over
 
 type Line = { title: string; sub?: string; tone?: "ok" | "muted" };
 function describe(e: SimEvent): Line | null {

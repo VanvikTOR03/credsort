@@ -92,8 +92,8 @@ function rng(seed: number) {
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-export const SPACING = 5000; // ms between two companies publishing
-export const DECIDE = 9000; // ms after publishing when the company decides
+export const SPACING = 2000; // ms between two companies publishing (a whole run lasts about a minute)
+export const DECIDE = 6000; // ms after publishing when the company decides
 
 /** Plans the whole run. Times are milliseconds from the start. */
 export function plan(seed: number): SimEvent[] {
@@ -106,7 +106,7 @@ export function plan(seed: number): SimEvent[] {
     ev.push({ t: t0 + 800, type: "matched", co: co.id, lenders: fit.map((x) => x.id) });
     const offers: { lender: string; rate: number }[] = [];
     for (const ld of fit) {
-      const at = t0 + 1600 + Math.round(r() * 6000);
+      const at = t0 + 1200 + Math.round(r() * 4000); // every answer arrives before the company decides
       if (r() > ld.appetite) { ev.push({ t: at, type: "pass", co: co.id, lender: ld.id }); continue; }
       // The pricing bot: base rate, plus a risk spread for a lower score, plus a term spread, plus a little noise.
       const raw = ld.baseRate + (80 - co.score) * 0.05 + ((co.termMonths - 48) / 12) * 0.07 + (r() - 0.5) * 0.6;
@@ -117,8 +117,8 @@ export function plan(seed: number): SimEvent[] {
     if (!offers.length) { ev.push({ t: t0 + DECIDE, type: "nooffer", co: co.id }); return; }
     const best = offers.reduce((a, b) => (b.rate < a.rate ? b : a));
     ev.push({ t: t0 + DECIDE, type: "unlock", co: co.id });
-    ev.push({ t: t0 + DECIDE + 1200, type: "select", co: co.id, lender: best.lender, rate: best.rate });
-    ev.push({ t: t0 + DECIDE + 3200, type: "funded", co: co.id, lender: best.lender, amount: co.amount, fee: successFee(co.amount) });
+    ev.push({ t: t0 + DECIDE + 800, type: "select", co: co.id, lender: best.lender, rate: best.rate });
+    ev.push({ t: t0 + DECIDE + 2200, type: "funded", co: co.id, lender: best.lender, amount: co.amount, fee: successFee(co.amount) });
   });
   return ev.sort((a, b) => a.t - b.t);
 }

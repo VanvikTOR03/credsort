@@ -102,7 +102,7 @@ Sign in → **Demo** → **Team** → **Archia Operations** → **Simulation**. 
 | Tab | What it shows |
 |---|---|
 | **Market overview** | 24 fictitious companies (searchable) and 8 fictitious lenders with their criteria. **Start simulation** opens the live view. |
-| **Live simulation** | A company bot requests a loan, the matching engine finds lenders whose criteria fit, lender bots pass or send an offer, the company pays CHF 190 to unlock the names, picks the cheapest offer, the payout is confirmed. Diagram for the request in focus, live feed with timestamps, Pause and Reset. A run lasts about two minutes. |
+| **Live simulation** | A company bot requests a loan, the matching engine finds lenders whose criteria fit, lender bots pass or send an offer, the company pays CHF 190 to unlock the names, picks the cheapest offer, the payout is confirmed. Diagram for the request in focus, live feed with timestamps, Pause and Reset. A run lasts about one minute (a new request every 2 seconds). |
 | **Results** | Financing requested and secured, average offers per request, funded share, offer comparison per company, first-year interest saved, what companies and lenders paid and Archia's revenue. **Run again** plays a different market (new seed). |
 
 The run keeps going while you switch tabs. The bots are simple rules (amount range, industries, minimum score, an appetite per lender, a pricing formula), not AI; the formula and numbers are illustrative assumptions, not market data.
