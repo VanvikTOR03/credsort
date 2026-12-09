@@ -27,7 +27,7 @@ export default function Results() {
       </div>
       {!r.requests ? (
         <div className="card sim-empty"><span className="sim-ic lg"><Icon name="chart" /></span><h2>No results yet</h2>
-          <p className="muted">Start the simulation. Results fill in live while the bots trade, and are final when the run is finished.</p>
+          <p className="muted">Start the simulation. Results fill in live while the market runs, and are final when the run is finished.</p>
           <button className="btn" onClick={sim.runAgain}><Icon name="play" />Start simulation</button></div>
       ) : (<>
         <div className="sim-stats four">

@@ -10,7 +10,7 @@ export default function Fees() {
   const pays = useApi<any[]>("billing", "/v1/unlock/payments");
   return (
     <div className="stack-l">
-      <PageHeader title="Fees" back="/sme/more" />
+      <PageHeader title="Fees" />
       <Card className="kpi"><span className="l">Per loan request, once</span>
         <span className="v">{price.data?.status === "PRICED" ? chf(price.data.amount) : "n/a"}</span>
         {price.data?.placeholder && <span className="c">Demo price</span>}</Card>

@@ -50,6 +50,7 @@ const G: Record<string, React.ReactNode> = {
   flag: <path d="M5 2.5h2V4h11.5l-2 4.5 2 4.5H7v8.5H5v-18z" />,
   inbox: <path fillRule="evenodd" d="M5.5 3.5h13a2 2 0 0 1 1.9 1.4l1.6 5.6V18a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18v-7.5l1.6-5.6a2 2 0 0 1 1.9-1.4zM5.7 5.7 4.4 10.5H9l.5 2h5l.5-2h4.6l-1.3-4.8H5.7z" />,
   bolt: <path d="M13.5 2 4.5 13.5h6L9.5 22l9-11.5h-6L13.5 2z" />,
+  pod: <path d="M12 2.5c-4.4 0-8 1.4-8 3.3v12.4c0 1.9 3.6 3.3 8 3.3s8-1.4 8-3.3V5.8c0-1.9-3.6-3.3-8-3.3zm0 2c3.6 0 5.8 1 6 1.3-.2.4-2.4 1.3-6 1.3S6.2 6.2 6 5.8c.2-.3 2.4-1.3 6-1.3zM6 8.3c1.5.6 3.6 1 6 1s4.5-.4 6-1v3.4c-.2.4-2.4 1.3-6 1.3s-5.8-.9-6-1.3V8.3zm0 6c1.5.6 3.6 1 6 1s4.5-.4 6-1v3.9c-.2.4-2.4 1.3-6 1.3s-5.8-.9-6-1.3v-3.9z" />,
   play: <path d="M7 4.3v15.4c0 .8.9 1.3 1.6.8l12-7.7c.6-.4.6-1.2 0-1.6l-12-7.7C7.9 3 7 3.5 7 4.3z" />,
   pause: <><rect x="6" y="4" width="4.2" height="16" rx="1.4" /><rect x="13.8" y="4" width="4.2" height="16" rx="1.4" /></>,
 };
@@ -79,9 +80,10 @@ export function Logo({ size = "sm", href = "/", onClick, light }: { size?: "xs" 
     </Link>
   );
 }
-/** The lavender arc on its own, for the app icon and decorative use. */
+/** The lavender arc of the wordmark, traced from the Corporate Identity logo. Units are 1/1000 em, origin at the
+ *  left edge of the "A" on the baseline, so the arc keeps its place over the letters at every size. Do not redraw it. */
 export function Arc({ className = "arc" }: { className?: string }) {
-  return <svg className={className} viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30C22 -2 74 -6 100 16" /></svg>;
+  return <svg className={className} viewBox="0 -1300 3000 1300" aria-hidden="true"><path d="M511 -787C1093 -1421 2155 -1280 2688 -673" /></svg>;
 }
 /** App icon (favicon, assistant button): the "A" under the arc on a primary squircle. */
 export function AppMark({ size = 36 }: { size?: number }) {

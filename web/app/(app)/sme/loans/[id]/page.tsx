@@ -48,8 +48,8 @@ export default function LoanDetail() {
   async function raise() { setErr(null); try { await api("marketplace", `/v1/applications/${id}/dispute`, { method: "POST" }); invalidate(); setDispute(false); toast("Reported"); } catch (e: any) { setErr(e); } }
   async function withdrawApp() { setErr(null); try { await api("marketplace", `/v1/applications/${id}/withdraw`, { method: "POST" }); invalidate(); router.push("/sme/loans"); } catch (e: any) { setErr(e); } }
 
-  if (app.loading) return <div><PageHeader title="Loan" back="/sme/loans" /><Skeleton h={160} r={6} /></div>;
-  if (!a) return <div><PageHeader title="Loan" back="/sme/loans" /><ErrorNote error={app.error} retry={app.reload} /></div>;
+  if (app.loading) return <div><PageHeader title="Loan" /><Skeleton h={160} r={6} /></div>;
+  if (!a) return <div><PageHeader title="Loan" /><ErrorNote error={app.error} retry={app.reload} /></div>;
   const st = APP_STATUS[a.status] ?? { label: a.status, tone: undefined };
   const stages = ["Requested", "Visible", "Chosen", "Funded"];
   const stageIdx = a.status === "DRAFT" ? 0 : a.status === "PUBLISHED" ? 1 : a.status === "OFFER_SELECTED" ? 2 : ["FUNDED", "DISPUTED", "CLOSED"].includes(a.status) ? 3 : 1;
@@ -59,7 +59,7 @@ export default function LoanDetail() {
 
   return (
     <div className="stack-l">
-      <PageHeader title={a.status === "PUBLISHED" ? `${n} ${n === 1 ? "offer" : "offers"}` : chf(a.amount)} back="/sme/loans"
+      <PageHeader title={a.status === "PUBLISHED" ? `${n} ${n === 1 ? "offer" : "offers"}` : chf(a.amount)}
         subtitle={<><Pill tone={st.tone}>{st.label}</Pill><span className="num">{chf(a.amount)} · {Math.round(a.term_months / 12)} years{a.purpose ? ` · ${a.purpose}` : ""}</span></>} />
       <ErrorNote error={err} />
 

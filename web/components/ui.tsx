@@ -1,7 +1,19 @@
 "use client";
 import Link from "next/link";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Icon, Tile } from "./Icon";
+
+/** Go to the previous page in this tab; if there is none (page opened directly), go to `fallback`. */
+export function goBack(router: { back: () => void; push: (href: string) => void }, fallback: string) {
+  if (typeof window !== "undefined" && window.history.length > 1) router.back(); else router.push(fallback);
+}
+
+/** Small "Back" link shown at the top of a page: previous page in history, else `fallback`. */
+export function BackLink({ fallback = "/", className = "" }: { fallback?: string; className?: string }) {
+  const router = useRouter();
+  return <button type="button" className={`back ${className}`} onClick={() => goBack(router, fallback)}><Icon name="back" />Back</button>;
+}
 
 export function Button({ children, onClick, variant, size, block, loading, disabled, href, type, label, icon }:
   { children?: React.ReactNode; onClick?: () => void | Promise<void>; variant?: "secondary" | "plain" | "danger" | "danger-soft"; size?: "sm"; block?: boolean; loading?: boolean; disabled?: boolean; href?: string; type?: "submit" | "button"; label?: string; icon?: string }) {
@@ -76,7 +88,8 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
   return <button className="switch" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)} />;
 }
 
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: React.ReactNode }) {
+/** Modal sheet. `closeButton` adds an X in the top right corner (Escape and a click outside always close it). */
+export function Sheet({ open, onClose, title, children, closeButton }: { open: boolean; onClose: () => void; title?: string; children: React.ReactNode; closeButton?: boolean }) {
   useEffect(() => {
     if (!open) return;
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -88,6 +101,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
         <div className="grabber" />
+        {closeButton && <button type="button" className="sheet-close" onClick={onClose} aria-label="Close"><Icon name="x" /></button>}
         {title && <h2 className="t-title" style={{ marginBottom: 14 }}>{title}</h2>}
         {children}
       </div>
@@ -147,12 +161,11 @@ export function Success({ title, text, children }: { title: string; text?: strin
   );
 }
 
-/** Plain title row. Back link above, actions on the right. Only dynamic (non-string) subtitles are shown: no marketing copy. */
-export function PageHeader({ title, subtitle, back, actions }: { title: string; subtitle?: React.ReactNode; back?: string; actions?: React.ReactNode }) {
+/** Plain title row, actions on the right (the app shell adds Back above every page except home). Only dynamic (non-string) subtitles are shown: no marketing copy. */
+export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: React.ReactNode; actions?: React.ReactNode }) {
   return (
     <div className="title-row">
       <div>
-        {back && <Link href={back} className="back"><Icon name="back" />Back</Link>}
         <h1>{title}</h1>
         {subtitle && typeof subtitle !== "string" && <div className="sub">{subtitle}</div>}
       </div>

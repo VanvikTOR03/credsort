@@ -59,5 +59,5 @@ export const clock = (ms: number) => new Date(ms).toLocaleTimeString("de-CH", { 
 export const rate = (r: number) => `${r.toFixed(2)}%`;
 
 export function SimNote() {
-  return <p className="t-foot sim-note"><Icon name="info" />Simulated market: fictitious companies and lenders run by simple rule-based bots in your browser. Nothing is written to the platform.</p>;
+  return <p className="t-foot sim-note"><Icon name="info" />Simulated market: fictitious companies and lenders follow simple fixed rules in your browser. Nothing is written to the platform.</p>;
 }

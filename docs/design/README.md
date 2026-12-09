@@ -20,7 +20,7 @@ Status colours are the only other hues: green good, amber warning, red problem. 
 
 **Type.** Manrope ExtraBold for titles and large numbers, Inter Regular for everything else. Both are self-hosted at build time with `next/font` (no request to Google at runtime).
 
-**Logo.** The `Archia` wordmark in Manrope ExtraBold with the lavender arc above it, from the apex of the "A" to the end of the word. White version on dark surfaces. The app icon (favicon, `web/app/icon.svg`) is the white "A" under the arc on a primary rounded square. One component renders it everywhere: `Logo` in `web/components/Icon.tsx`.
+**Logo.** The `Archia` wordmark in Manrope ExtraBold with the lavender arc above it, traced from the Corporate Identity sheet: it starts just right of the apex of the "A" and ends over the final "a". Use it as is; do not redraw the arc (the path in `Arc` is in em units and scales with the text). White version on dark surfaces. The app icon (favicon, `web/app/icon.svg`) is the white "A" under the arc on a primary rounded square. One component renders it everywhere: `Logo` in `web/components/Icon.tsx`.
 
 **Gradients** (title 135° Deep → Primary → Arc; chapter radial) belong to slides. They are not used in the app; screens stay white and calm.
 
@@ -32,7 +32,7 @@ How Don Norman's principles show up in concrete decisions:
 
 | Principle | What we do | Where |
 |---|---|---|
-| **Visibility** | Every step says where you are ("2 of 3") and shows a segmented progress bar. Sign in is always top right. | Sign-up, loan request, landing header |
+| **Visibility** | Every step says where you are ("2 of 3") and shows a segmented progress bar. Sign in is always top right. Every page except the landing page and each role's home has **Back** at the top (the previous page, or the parent page if opened directly). | Sign-up, loan request, landing header |
 | **Feedback** | Selected cards get a filled border and a check mark; buttons show a spinner while working; an import shows a live progress bar; toasts confirm saves. | `Option`, `NextButton`, data step |
 | **Constraints** | Continue stays disabled until the step is valid, with a hint that says what is missing. Inputs only accept what fits: the amount takes digits and formats itself (`250'000`), the UID formats itself (`CHE-123.456.789`). Ineligible companies are shown with the reason, not hidden. | All flows |
 | **Mapping** | Back on the left, Continue on the right, in the same place on every step. Browser Back goes one step back, because each step has its own URL. | `FlowCard` |
@@ -62,13 +62,15 @@ flowchart LR
 
 | Screen | Route | What the audience sees |
 |---|---|---|
-| **Landing** | `/` | Matterhorn photo, "Business loans, made simple and transparent", one line of text, one **Sign up** button. Logo left, **Sign in** top right. Nothing else. Signed-in users skip it. |
+| **Landing** | `/` | Matterhorn photo, "Business loans, made simple and transparent", one line of text, one **Sign up** button. Logo left; top right **Sign in** (the only pill), then **About us** and **Documentation** as plain links underlined on hover. Nothing else. Signed-in users skip it. |
+| **About us** | `/about` | One paragraph: who we are and what Archia does. |
+| **Documentation** | `/documentation` | The two diagrams from the GitHub README: how it works, and the architecture. |
 | **Sign-up 1 · Find your company** | `/signup` | Type "Muster": a dropdown lists companies from the commercial register (demo data) with UID, seat and legal form, like an address field. Arrow keys and Enter work. "Enter company details manually" as a fallback. |
 | **Sign-up 2 · About your company** | `/signup?step=2` | Register facts read-only (legal form, UID, seat, founded, status); industry and size prefilled and editable. |
 | **Sign-up 3 · Create your account** | `/signup?step=3` | First and last name, business email, password with show/hide, optional invitation code, and "I accept the <u>Terms of Use</u> and the <u>Privacy Policy</u>" with both underlined and opening in a new tab. |
-| **Loan 1 · Amount and term** | `/sme/loans/new` | One text box for the amount (CHF 50'000 to 5'000'000, formatted while typing), term chips, illustrative monthly instalment. |
-| **Loan 2 · Purpose** | `?step=2` | Eight purpose cards with icons; optional collateral chips. |
-| **Loan 3 · Financial figures** | `?step=3` | Choose any source: bexio, Abacus, Banana, other software, Excel or CSV upload, annual report PDF (with AI consent), ask your accountant, or sample data. |
+| **Loan 1 · Amount and term** | `/sme/loans/new` | One text box for the amount (CHF 10'000 to 5'000'000, formatted while typing), a Term field showing the chosen years that opens an iOS-style scroll wheel (1 to 10 years) with Done, illustrative monthly instalment. |
+| **Loan 2 · Purpose** | `?step=2` | Eight purpose cards with icons. |
+| **Loan 3 · Financial figures** | `?step=3` | Choose a source: **Accounting software** (one choice that opens the plug-ins: bexio, Abacus, Banana, other software), Excel or CSV upload, annual report PDF (with AI consent), **Solid Pod** (pod address, read access you can revoke), ask your accountant, or sample data. |
 | **Loan 4 · Check and send** | `?step=4` | Summary with Edit links per row; consent to share the company profile and all figures with matching lenders (companies must disclose everything to apply); Request offers. |
 
 Lenders and accountants sign up on a single card (`/signup?type=lender`, `/signup?type=accountant`).
@@ -102,7 +104,7 @@ Sign in → **Demo** → **Team** → **Archia Operations** → **Simulation**. 
 | Tab | What it shows |
 |---|---|
 | **Market overview** | 24 fictitious companies (searchable) and 8 fictitious lenders with their criteria. **Start simulation** opens the live view. |
-| **Live simulation** | A company bot requests a loan, the matching engine finds lenders whose criteria fit, lender bots pass or send an offer, the company pays CHF 190 to unlock the names, picks the cheapest offer, the payout is confirmed. Diagram for the request in focus, live feed with timestamps, Pause and Reset. A run lasts about one minute (a new request every 2 seconds). |
+| **Live simulation** | A company requests a loan, the matching engine finds lenders whose criteria fit, the lenders pass or send an offer, the company pays CHF 190 to unlock the names, picks the cheapest offer, the payout is confirmed. Diagram for the request in focus, live feed with timestamps, Pause and Reset. A run lasts about one minute (a new request every 2 seconds). |
 | **Results** | Financing requested and secured, average offers per request, funded share, offer comparison per company, first-year interest saved, what companies and lenders paid and Archia's revenue. **Run again** plays a different market (new seed). |
 
 The run keeps going while you switch tabs. The bots are simple rules (amount range, industries, minimum score, an appetite per lender, a pricing formula), not AI; the formula and numbers are illustrative assumptions, not market data.
@@ -114,7 +116,7 @@ The run keeps going while you switch tabs. The bots are simple rules (amount ran
 | Tokens, components, page styles | `web/app/globals.css` |
 | Fonts, metadata, favicon | `web/app/layout.tsx`, `web/app/icon.svg` |
 | Wordmark and app icon | `web/components/Icon.tsx` (`Logo`, `Arc`, `AppMark`) |
-| Landing, legal pages, public header, sign-in layout | `web/app/page.tsx`, `web/app/privacy`, `web/app/terms`, `web/components/PublicChrome.tsx` |
+| Landing, About us, Documentation, legal pages, public header, sign-in layout | `web/app/page.tsx`, `web/app/about`, `web/app/documentation`, `web/app/privacy`, `web/app/terms`, `web/components/PublicChrome.tsx` |
 | Flow building blocks | `web/components/Flow.tsx` |
 | Sign-up and register search | `web/app/signup/page.tsx`, `web/components/CompanySearch.tsx`, `web/lib/registry.ts`, `web/app/api/registry/route.ts` |
 | Loan request | `web/app/(app)/sme/loans/new/page.tsx`, `web/lib/client/sources.ts` |
@@ -122,4 +124,4 @@ The run keeps going while you switch tabs. The bots are simple rules (amount ran
 
 ## 5. Open points
 
-From the meeting of 9 Dec 2026, still to decide: the role of the CHF 190 fee (pay to apply or pay to unlock), minimum loan (CHF 50k or 100k) and minimum revenue, fiduciary incentive, lender subscription price, how much of Solid pods / TEE to show beyond the pitch, and whether *Archia* is final. The minimum amount in the loan request (`MIN` in the loan page) and the eligibility rules (`ineligible()` in `lib/registry.ts`) are one-line changes once decided.
+From the meeting of 9 Dec 2026, still to decide: the role of the CHF 190 fee (pay to apply or pay to unlock), minimum revenue, fiduciary incentive, lender subscription price, how much of Solid pods / TEE to show beyond the pitch, and whether *Archia* is final. The minimum loan is CHF 10'000 (team decision, 10 Dec 2026). The minimum amount in the loan request (`MIN` in the loan page) and the eligibility rules (`ineligible()` in `lib/registry.ts`) are one-line changes once decided.

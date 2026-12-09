@@ -1,14 +1,18 @@
 import Link from "next/link";
 import React from "react";
-import { Logo } from "./Icon";
+import { Icon, Logo } from "./Icon";
 
-/** Header for public pages: the logo on the left, Sign in on the right. */
+/** Header for public pages: the logo on the left; Sign in (the only pill), About us and Documentation on the right. */
 export function PublicHeader({ over }: { over?: boolean }) {
   return (
     <header className={`pubbar ${over ? "over" : ""}`}>
       <div className="container">
         <Logo light={over} />
-        <div className="right"><Link href="/login" className="signin-pill">Sign in</Link></div>
+        <nav className="right" aria-label="Main">
+          <Link href="/login" className="signin-pill">Sign in</Link>
+          <Link href="/about" className="pub-link">About us</Link>
+          <Link href="/documentation" className="pub-link">Documentation</Link>
+        </nav>
       </div>
     </header>
   );
@@ -26,7 +30,8 @@ export function AuthSplit({ children }: { children: React.ReactNode }) {
         </div>
         <span />
       </aside>
-      <main className="auth-side">{children}</main>
+      {/* Back on the sign-in pages always goes to the landing page, however the page was opened. */}
+      <main className="auth-side"><Link href="/" className="back auth-back"><Icon name="back" />Back</Link>{children}</main>
     </div>
   );
 }

@@ -32,12 +32,12 @@ export default function LenderApp() {
       invalidate(); setOffer(false); setSent(true);
     } catch (e: any) { setErr(e); }
   }
-  if (a.loading) return <div className="stack-l"><PageHeader title="Company" back="/lender" /><Skeleton h={220} r={20} /></div>;
-  if (!d) return <div className="stack-l"><PageHeader title="Company" back="/lender" /><ErrorNote error={a.error} retry={a.reload} /></div>;
+  if (a.loading) return <div className="stack-l"><PageHeader title="Company" /><Skeleton h={220} r={20} /></div>;
+  if (!d) return <div className="stack-l"><PageHeader title="Company" /><ErrorNote error={a.error} retry={a.reload} /></div>;
   const fields = Object.entries(d.fields as Record<string, unknown>);
   return (
     <div className="stack-l">
-      <PageHeader title={d.fields.company_name ?? "Company"} back="/lender" subtitle={`${d.fields.requested_amount ? chf(d.fields.requested_amount) + " · " : ""}${d.fields.industry ?? ""} · figures as of ${d.as_of}`} />
+      <PageHeader title={d.fields.company_name ?? "Company"} subtitle={`${d.fields.requested_amount ? chf(d.fields.requested_amount) + " · " : ""}${d.fields.industry ?? ""} · figures as of ${d.as_of}`} />
       {sent && <Card><Success title="Offer sent"><Button onClick={() => router.push("/lender/offers")}>View my offers</Button></Success></Card>}
       {!sent && (
         <div className="hstack">

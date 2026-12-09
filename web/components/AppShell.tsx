@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Icon, Logo, Tile } from "./Icon";
 import { useSession, useToast } from "./Providers";
 import { invalidate, useApi } from "@/lib/client/api";
-import { Button } from "./ui";
+import { BackLink, Button } from "./ui";
 import { Assistant } from "./Assistant";
 
 type NavItem = { href: string; label: string; icon: string };
@@ -94,7 +94,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="banner"><div className="grow" style={{ flex: 1 }}>Acting for <b>{acting.name}</b></div><Button size="sm" variant="secondary" onClick={stopActing}>Stop</Button></div>
         </div>
       )}
-      <main className="page page-in" key={path}>{children}</main>
+      <main className="page page-in" key={path}>
+        {/* Every page except the role's home gets Back: the previous page, or the parent page if opened directly. */}
+        {path !== HOME[kind] && <BackLink fallback={path.split("/").slice(0, -1).join("/") || HOME[kind]} />}
+        {children}
+      </main>
       {kind === "SME" && <Assistant />}
       <nav className="tabbar" aria-label="Main">
         {nav.map((i) => <Link key={i.href} href={i.href} className="tab" aria-current={active(i) ? "page" : undefined}><Icon name={i.icon} />{i.label}</Link>)}

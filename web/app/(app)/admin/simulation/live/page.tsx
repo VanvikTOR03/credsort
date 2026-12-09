@@ -61,7 +61,7 @@ export default function Live() {
         <div className="card sim-empty">
           <span className="sim-ic lg"><Icon name="play" /></span>
           <h2>Start the simulation</h2>
-          <p className="muted">24 company bots publish loan requests one after another. 8 lender bots check them against their criteria, price offers, and each company picks the cheapest one.</p>
+          <p className="muted">24 companies publish loan requests one after another. 8 lenders check them against their criteria, price offers, and each company picks the cheapest one.</p>
           <SimControls reset={false} />
         </div>
       ) : (<>
@@ -73,9 +73,9 @@ export default function Live() {
 
         <div className="sim-live">
           <section className="card sim-panel">
-            <div className="sim-panel-head"><h2>Bot interactions</h2>{badge && <span className={`pill ${selected ? "accent-soft" : ""}`}>{badge}</span>}</div>
+            <div className="sim-panel-head"><h2>Market interaction</h2>{badge && <span className={`pill ${selected ? "accent-soft" : ""}`}>{badge}</span>}</div>
             <div className="sim-graph" style={{ height: H }}>
-              <div className="sim-col" aria-label="Company bots">
+              <div className="sim-col" aria-label="Companies">
                 {smes.map((co) => (
                   <div key={co} className={`sim-node sme ${co === focus ? "on" : ""}`} style={{ height: SME_H }}>
                     <span className="sim-ic"><Icon name="building" /></span>
@@ -90,7 +90,7 @@ export default function Live() {
               <svg className="sim-wire" width="36" height={H} aria-hidden="true">
                 {lY.map((y, k) => { const id = lenders[k]; const cls = selected?.lender === id ? "ok" : offers.some((o) => o.lender === id) ? "on" : passed.has(id) ? "off" : "wait"; return <line key={id} x1="0" y1={H / 2} x2="36" y2={y} className={cls} />; })}
               </svg>
-              <div className="sim-col" aria-label="Lender bots">
+              <div className="sim-col" aria-label="Lenders">
                 {!matched && <div className="sim-node wait" style={{ height: L_H }}><span className="spinner" />Checking lender criteria</div>}
                 {matched && !matched.length && <div className="sim-node wait" style={{ height: L_H }}>No lender fits this request</div>}
                 {lenders.map((id) => {
@@ -105,7 +105,7 @@ export default function Live() {
                 })}
               </div>
             </div>
-            <div className="sim-legend"><span>Company bots</span>{matched && matched.length > MAX_L && <span>+{matched.length - MAX_L} more lenders</span>}<span>Lender bots</span></div>
+            <div className="sim-legend"><span>Companies</span>{matched && matched.length > MAX_L && <span>+{matched.length - MAX_L} more lenders</span>}<span>Lenders</span></div>
           </section>
 
           <section className="card sim-panel">

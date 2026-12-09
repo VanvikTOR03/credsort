@@ -46,7 +46,7 @@ The whole run is planned up front from a seed and played back on a clock in the 
 
 ## Compliance
 
-`npm run typecheck`. Every simulation screen carries the note "Simulated market: fictitious companies and lenders run by simple rule-based bots".
+`npm run typecheck`. Every simulation screen carries the note "Simulated market: fictitious companies and lenders follow simple fixed rules". The screens say "companies" and "lenders", not "bots".
 
 ## Revisit when
 

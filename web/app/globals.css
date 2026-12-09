@@ -57,6 +57,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .title-row .sub { margin-top: 8px; color: var(--ink-2); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .back { display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; color: var(--ink-2); margin-bottom: 12px; }
 .back svg { width: 14px; height: 14px; } .back:hover { color: var(--ink); }
+button.back { background: none; border: 0; padding: 0; font: inherit; font-size: 13.5px; cursor: pointer; }
+.auth-side { position: relative; } .auth-back { position: absolute; top: 24px; left: 24px; margin: 0; }
 .menu-wrap { position: relative; }
 .menu { position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(26,22,80,.12); padding: 14px; display: flex; flex-direction: column; gap: 12px; z-index: 60; }
 .avatar-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); font-weight: 600; font-size: 13px; cursor: pointer; }
@@ -158,6 +160,10 @@ a.row, button.row { cursor: pointer; } a.row:hover, button.row:hover { backgroun
 .scrim { position: fixed; inset: 0; z-index: 80; background: rgba(26,22,80,.4); animation: fade .2s var(--ease); display: flex; align-items: flex-end; justify-content: center; }
 .sheet { width: 100%; max-width: 520px; max-height: 92dvh; overflow: auto; background: var(--bg); border-radius: 20px 20px 0 0; padding: 24px 24px calc(24px + env(safe-area-inset-bottom)); box-shadow: 0 20px 50px rgba(26,22,80,.25); animation: sheet-in .3s var(--ease); }
 .sheet .grabber { display: none; }
+.sheet { position: relative; }
+.sheet-close { position: absolute; top: 18px; right: 18px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--bg-2); color: var(--ink-2); display: grid; place-items: center; cursor: pointer; }
+.sheet-close svg { width: 16px; height: 16px; } .sheet-close:hover { color: var(--primary); background: var(--light); }
+.ai-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; } .ai-note a:hover { color: var(--primary); }
 @media (min-width: 700px) { .scrim { align-items: center; } .sheet { border-radius: 20px; animation: pop-in .25s var(--ease); } }
 @keyframes fade { from { opacity: 0; } } @keyframes sheet-in { from { transform: translateY(40px); opacity: 0; } } @keyframes pop-in { from { transform: scale(.98); opacity: 0; } }
 .toasts { position: fixed; top: 72px; left: 0; right: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
@@ -278,10 +284,11 @@ a.row:active, button.row:active { background: var(--line-2); }
    ===================================================================================================== */
 
 /* ---------- wordmark: Manrope ExtraBold under a lavender arc ---------- */
-.wordmark { --wm: 24px; position: relative; display: inline-block; width: max-content; align-self: flex-start; padding-top: calc(var(--wm) * .42); font-family: var(--font-display); font-weight: 800; font-size: var(--wm); line-height: 1; letter-spacing: -.03em; color: var(--primary); text-decoration: none; white-space: nowrap; }
-/* The arc rises from the apex of the "A" and ends above the last letter (Corporate Identity). */
-.wordmark .arc { position: absolute; left: .335em; top: .06em; width: calc(100% - .37em); height: .52em; overflow: visible; }
-.wordmark .arc path { fill: none; stroke: var(--arc); stroke-width: calc(var(--wm) * .075); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.wordmark { --wm: 24px; position: relative; display: inline-block; width: max-content; align-self: flex-start; padding-top: .36em; font-family: var(--font-display); font-weight: 800; font-size: var(--wm); line-height: 1; letter-spacing: -.022em; color: var(--primary); text-decoration: none; white-space: nowrap; }
+/* The arc exactly as in the Corporate Identity logo. The SVG's bottom edge sits on the baseline
+   (padding .36em + Manrope baseline .8825em at line-height 1), its left edge on the "A". */
+.wordmark .arc { position: absolute; left: .02em; top: -.0575em; width: 3em; height: 1.3em; overflow: visible; }
+.wordmark .arc path { fill: none; stroke: var(--arc); stroke-width: 60; stroke-linecap: round; }
 .wordmark.xs { --wm: 17px; } .wordmark.sm { --wm: 23px; } .wordmark.md { --wm: 28px; } .wordmark.lg { --wm: 34px; } .wordmark.xl { --wm: 48px; }
 .wordmark.light { color: #fff; }
 .wordmark:focus-visible { outline-offset: 6px; }
@@ -290,7 +297,7 @@ a.row:active, button.row:active { background: var(--line-2); }
 /* ---------- shared header for public pages and focused flows ---------- */
 .pubbar { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.92); backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line); }
 .pubbar .container { max-width: none; height: 76px; padding: 0 clamp(20px, 3.5vw, 48px); display: flex; align-items: center; gap: 28px; }
-.pubbar .wordmark { align-self: center; }
+.pubbar .wordmark, .topbar .wordmark { align-self: center; }
 .pubbar .right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .link-strong { font-weight: 600; font-size: 14.5px; color: var(--primary); }
 .link-strong:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -299,6 +306,10 @@ a.row:active, button.row:active { background: var(--line-2); }
 .pubbar.over { position: absolute; left: 0; right: 0; background: transparent; border-bottom-color: transparent; backdrop-filter: none; }
 .pubbar.over .container { height: 88px; }
 .pubbar.over .signin-pill { border-color: transparent; }
+.pub-link { font-weight: 600; font-size: 14.5px; color: var(--primary); padding: 0 6px; }
+.pub-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pubbar.over .pub-link { color: #fff; }
+@media (max-width: 560px) { .pubbar .right { gap: 4px; } .pub-link { font-size: 13.5px; padding: 0 4px; } .signin-pill { padding: 0 14px; } }
 
 /* ---------- buttons on dark and brand surfaces ---------- */
 .btn.light { background: #fff; color: var(--primary); border-color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 10px 24px -10px rgba(0,0,0,.5); } .btn.light:hover { background: var(--light); border-color: var(--light); }
@@ -434,6 +445,27 @@ a.row:active, button.row:active { background: var(--line-2); }
 .legal ul { padding-left: 20px; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
 .legal .toc { margin-top: 28px; padding: 18px 20px; border-radius: 16px; background: var(--bg-2); display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
 .legal .toc a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.legal .lead-p { margin-top: 20px; font-size: 17px; line-height: 1.7; }
+
+/* ---------- documentation diagrams (from the GitHub README) ---------- */
+.legal.docs { max-width: 880px; }
+.dg-flow { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; counter-reset: step; }
+.dg-flow li { counter-increment: step; display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--primary); font-weight: 600; font-size: 14px; line-height: 1.35; box-shadow: 0 1px 2px rgba(26,22,80,.06); }
+.dg-flow li::before { content: counter(step); flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--light); color: var(--primary); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.dg-arch { margin-top: 14px; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-2); display: flex; flex-direction: column; align-items: center; }
+.dg-node { padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--primary); font-weight: 600; font-size: 14px; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.dg-node.strong { background: var(--primary); border-color: var(--primary); color: #fff; }
+.dg-node.ev { box-shadow: inset 0 -3px 0 var(--arc); }
+.dg-node.store { border-style: dashed; }
+.dg-node small { font-weight: 400; font-size: 12px; color: var(--ink-2); }
+.dg-down { width: 2px; height: 22px; background: var(--arc); position: relative; }
+.dg-down::after { content: ""; position: absolute; left: -4px; bottom: -2px; border: 5px solid transparent; border-top-color: var(--arc); border-bottom: 0; }
+.dg-services { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.dg-services .dg-node { background: var(--bg-2); }
+.dg-row { margin-top: 22px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.dg-key { margin-top: 16px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.dg-key .dot { width: 18px; height: 3px; border-radius: 2px; background: var(--arc); }
+@media (max-width: 640px) { .dg-services { grid-template-columns: repeat(2, 1fr); } }
 
 /* ---- Market simulation (Archia team demo, /admin/simulation) ---- */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
@@ -525,3 +557,22 @@ a.row:active, button.row:active { background: var(--line-2); }
 }
 /* The simulation needs room for the diagram; the header widens with it so the logo and content stay aligned. */
 .page:has(> .sim), .shell:has(.sim) .topbar .container { max-width: 1280px; }
+
+/* ---------- iOS-style wheel picker (loan term) ---------- */
+.wheel { position: relative; width: 220px; max-width: 100%; height: calc(var(--row) * 5); perspective: 600px; }
+.wheel-band { position: absolute; left: 0; right: 0; top: calc(var(--row) * 2); height: var(--row); border-radius: 10px; background: var(--bg-2); pointer-events: none; }
+.wheel-scroll { position: relative; height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; padding: calc(var(--row) * 2) 0; scrollbar-width: none; overscroll-behavior: contain; outline: none; border-radius: 10px;
+  -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); }
+.wheel-scroll::-webkit-scrollbar { display: none; }
+.wheel-scroll:focus-visible { box-shadow: 0 0 0 3px rgba(155,118,250,.35); }
+.wheel-item { height: var(--row); display: grid; place-items: center; scroll-snap-align: center; font-size: 17px; color: var(--ink-2); cursor: pointer; user-select: none; transform-origin: center; font-variant-numeric: tabular-nums; }
+.wheel-item.on { color: var(--primary); font-weight: 600; }
+.wheel-field { position: relative; max-width: 260px; }
+.wheel-trigger { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; cursor: pointer; font-weight: 600; color: var(--primary); }
+.wheel-trigger.open, .wheel-trigger:focus-visible { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(155,118,250,.25); }
+.wheel-chev { width: 16px; height: 16px; color: var(--ink-2); transform: rotate(90deg); transition: transform .2s var(--ease); }
+.wheel-trigger.open .wheel-chev { transform: rotate(-90deg); }
+.wheel-pop { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg);
+  box-shadow: 0 12px 32px -8px rgba(26,22,80,.25); display: flex; flex-direction: column; gap: 10px; animation: pop-in .18s var(--ease); }
+.wheel-pop .wheel { width: 100%; }
+.wheel-pop .btn { align-self: stretch; }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PublicHeader } from "@/components/PublicChrome";
+import { BackLink } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Terms of Use" };
 
@@ -11,6 +12,7 @@ export default function Terms() {
     <>
       <PublicHeader />
       <main className="legal">
+        <BackLink fallback="/" />
         <h1>Terms of Use</h1>
         <p className="meta">Draft for the prototype · Last updated 9 December 2026</p>
         <nav className="toc" aria-label="On this page">{S.map(([id, t]) => <a key={id} href={`#${id}`}>{t}</a>)}</nav>

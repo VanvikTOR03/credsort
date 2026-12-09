@@ -15,7 +15,7 @@ export default function Accountant() {
   }
   return (
     <div className="stack-l">
-      <PageHeader title="Accountant" back="/sme/more" />
+      <PageHeader title="Accountant" />
       <div className="two-col">
       <Section title="Who has access">
         {d.loading ? <ListSkeleton rows={1} /> : d.data?.filter((x) => !x.revoked_at).length ? (

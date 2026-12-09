@@ -34,7 +34,7 @@ export function Assistant() {
   return (
     <>
       <button className="fab" onClick={() => setOpen(true)} aria-label="Ask the assistant"><Tile name="spark" /></button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Assistant">
+      <Sheet open={open} onClose={() => setOpen(false)} title="Assistant" closeButton>
         <div className="stack">
           {!assessmentId && !assess.loading && <div className="banner">Add your accounts first.</div>}
           <div className="chat-log" aria-live="polite">
@@ -48,7 +48,7 @@ export function Assistant() {
             <input className="in" value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask a question" maxLength={600} aria-label="Your question" disabled={!assessmentId} />
             <button className="btn" type="submit" disabled={busy || !text.trim() || !assessmentId}>Send</button>
           </form>
-          <p className="t-cap">AI-generated. Not financial advice.</p>
+          <p className="t-cap ai-note">AI responses can be wrong. Not financial advice. <a href="/privacy#ai" target="_blank" rel="noopener">Full disclaimer and data protection policy</a></p>
         </div>
       </Sheet>
     </>
