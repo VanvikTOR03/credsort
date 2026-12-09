@@ -100,6 +100,7 @@ After selection, the lender and the SME complete the loan **directly** (contract
 | A2 | Price books | Create, review and schedule activation of price-book versions | Billing |
 | A3 | Demo data | Reset and seed synthetic SMEs and lenders; offline/live mode indicator | All (seed jobs) |
 | A4 | Operations | Import failures, dead-letter queues, reconciliation mismatches, audit queries | Accounting, platform, Audit |
+| A5 | **Market simulation** (Simulation: Market overview, Live simulation, Results) | Demo for audiences who cannot use a B2B product themselves: 24 fictitious company bots request loans, 8 lender bots match by their criteria and price offers, companies unlock and pick the cheapest offer. Results: volume requested and secured, offers per request, funded share, interest saved, fees per side. Rule-based, runs in the browser, writes nothing ([ADR-0034](../adr/0034-market-simulation-for-the-demo.md)) | None (web app only) |
 
 ## 8. Business model as it affects the system (state on 2026-11-23)
 

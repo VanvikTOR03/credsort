@@ -25,6 +25,7 @@ const NAV: Record<string, NavItem[]> = {
     { href: "/admin", label: "Review", icon: "shield" },
     { href: "/admin/pricing", label: "Pricing", icon: "franc" },
     { href: "/admin/charges", label: "Charges", icon: "receipt" },
+    { href: "/admin/simulation", label: "Simulation", icon: "bolt" },
   ],
   FIDUCIARY: [{ href: "/fiduciary", label: "Clients", icon: "people" }],
 };

@@ -50,6 +50,8 @@ const G: Record<string, React.ReactNode> = {
   flag: <path d="M5 2.5h2V4h11.5l-2 4.5 2 4.5H7v8.5H5v-18z" />,
   inbox: <path fillRule="evenodd" d="M5.5 3.5h13a2 2 0 0 1 1.9 1.4l1.6 5.6V18a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18v-7.5l1.6-5.6a2 2 0 0 1 1.9-1.4zM5.7 5.7 4.4 10.5H9l.5 2h5l.5-2h4.6l-1.3-4.8H5.7z" />,
   bolt: <path d="M13.5 2 4.5 13.5h6L9.5 22l9-11.5h-6L13.5 2z" />,
+  play: <path d="M7 4.3v15.4c0 .8.9 1.3 1.6.8l12-7.7c.6-.4.6-1.2 0-1.6l-12-7.7C7.9 3 7 3.5 7 4.3z" />,
+  pause: <><rect x="6" y="4" width="4.2" height="16" rx="1.4" /><rect x="13.8" y="4" width="4.2" height="16" rx="1.4" /></>,
 };
 
 export type IconName = keyof typeof G;

@@ -116,7 +116,7 @@ Open **http://localhost:3000**: the landing page. **Sign up** opens the company 
 | 3 | The company | See anonymous offers, pay the demo CHF 190, see names, choose one |
 | 4 | Sandra Huber | Confirm the payout |
 | 5 | The company | See the 14-day window; ask the assistant how to improve the assessment |
-| 6 | Archia Operations | Review charges and pricing |
+| 6 | Archia Operations | Review charges and pricing; open **Simulation** to play a whole market of rule-based company and lender bots ([ADR-0034](docs/adr/0034-market-simulation-for-the-demo.md)) |
 
 Also try Marco Rossi (accountant) to work on behalf of a client company.
 
@@ -152,7 +152,7 @@ docs/            architecture views and ADRs
 MVP under development.
 
 - **Working and tested locally:** all services, the end-to-end loan flow, the web app for companies, lenders, accountants and operators.
-- **Simulated in the demo:** the commercial register (fictitious companies instead of Zefix) and every financial data source in the loan request except the bexio adapter in the accounting service. See [design](docs/design/README.md).
+- **Simulated in the demo:** the commercial register (fictitious companies instead of Zefix) and every financial data source in the loan request except the bexio adapter in the accounting service. The **Simulation** tab for the Archia team is a browser-only market of rule-based bots and writes nothing to the services. See [design](docs/design/README.md).
 - **Not yet tested:** the Docker Compose deployment, RabbitMQ, Keycloak sign-in (a dev login stands in), the live bexio connection, a real payment provider and identity partner (demo stand-ins are used).
 - **Before real data:** the LLM provider receives the company's aggregate figures, so it needs a data-processing agreement and a region check; demo data only until then.
 - **Open decisions (meeting 9 Dec 2026):** the role of CHF 190 (pay to apply or to unlock), minimum loan and revenue, fiduciary incentive, lender subscription, whether *Archia* is final, the lender fee share (a labelled demo price book is used), legal review (nFADP, AML, credit intermediation).

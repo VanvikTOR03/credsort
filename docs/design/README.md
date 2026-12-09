@@ -93,6 +93,19 @@ The same company can be signed up more than once (the prototype does not enforce
 - **Data sources:** every option in loan step 3 runs the same synthetic import ("muster" dataset) through the real accounting pipeline after a short pause. A note on the screen says so. The chosen source name is remembered in the browser and shown on the Finances page as "(simulated)". The real bexio OAuth adapter still exists in the accounting service ([ADR-0025](../adr/0025-financial-data-pipeline.md)).
 - **Accountant request:** no email is sent; the accountant "answers" immediately.
 - **Legal pages:** plain-language drafts for the prototype, to be reviewed by counsel.
+- **Market simulation:** the Archia team's **Simulation** tab plays a whole market with rule-based bots (see below). It does not touch the services.
+
+### Market simulation (Archia team demo)
+
+Sign in → **Demo** → **Team** → **Archia Operations** → **Simulation**. Archia is B2B, so instead of letting the audience try it, we show how the market is expected to work ([ADR-0034](../adr/0034-market-simulation-for-the-demo.md)).
+
+| Tab | What it shows |
+|---|---|
+| **Market overview** | 24 fictitious companies (searchable) and 8 fictitious lenders with their criteria. **Start simulation** opens the live view. |
+| **Live simulation** | A company bot requests a loan, the matching engine finds lenders whose criteria fit, lender bots pass or send an offer, the company pays CHF 190 to unlock the names, picks the cheapest offer, the payout is confirmed. Diagram for the request in focus, live feed with timestamps, Pause and Reset. A run lasts about two minutes. |
+| **Results** | Financing requested and secured, average offers per request, funded share, offer comparison per company, first-year interest saved, what companies and lenders paid and Archia's revenue. **Run again** plays a different market (new seed). |
+
+The run keeps going while you switch tabs. The bots are simple rules (amount range, industries, minimum score, an appetite per lender, a pricing formula), not AI; the formula and numbers are illustrative assumptions, not market data.
 
 ## 4. Files
 
@@ -105,6 +118,7 @@ The same company can be signed up more than once (the prototype does not enforce
 | Flow building blocks | `web/components/Flow.tsx` |
 | Sign-up and register search | `web/app/signup/page.tsx`, `web/components/CompanySearch.tsx`, `web/lib/registry.ts`, `web/app/api/registry/route.ts` |
 | Loan request | `web/app/(app)/sme/loans/new/page.tsx`, `web/lib/client/sources.ts` |
+| Market simulation | `web/lib/simulation.ts` (bots, plan, results), `web/components/Simulation.tsx`, `web/app/(app)/admin/simulation/` |
 
 ## 5. Open points
 
