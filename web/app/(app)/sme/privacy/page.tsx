@@ -28,7 +28,7 @@ export default function Privacy() {
       </div>
       <Section title="Activity">
         {activity.loading ? <ListSkeleton rows={3} /> : activity.data?.length ? (
-          <List>{activity.data.slice(0, 12).map((a) => <Row key={a.id} icon="clock" color="gray" title={a.label} sub={`${a.by === "you" ? "You" : a.by === "platform" ? "CredSort" : "Someone else"} · ${ago(a.occurred_at)}`} />)}</List>
+          <List>{activity.data.slice(0, 12).map((a) => <Row key={a.id} icon="clock" color="gray" title={a.label} sub={`${a.by === "you" ? "You" : a.by === "platform" ? "Archia" : "Someone else"} · ${ago(a.occurred_at)}`} />)}</List>
         ) : <Card><p className="muted center">No activity yet.</p></Card>}
       </Section>
       </div>

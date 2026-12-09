@@ -23,7 +23,7 @@ export default function Matches() {
                 </div>
                 <div><div className="k">Request</div><div className="v">{chf(f.requested_amount, { compact: true })} · {Math.round(f.term_months / 12)}y</div></div>
                 <div><div className="k">EBITDA margin</div><div className="v">{f.ebitda_margin ? pct(f.ebitda_margin) : "n/a"}</div></div>
-                <div className="hstack" style={{ justifyContent: "space-between" }}><div><div className="k">Rating</div><div className="v">{f.assessment_category ?? "n/a"}</div></div>{x.my_offer && <Pill tone="accent">Offer sent</Pill>}</div>
+                <div className="hstack" style={{ justifyContent: "space-between" }}><div><div className="k">Assessment</div><div className="v">{f.assessment_category ?? "n/a"}</div></div>{x.my_offer && <Pill tone="accent">Offer sent</Pill>}</div>
               </Card></Link>
             );
           })}

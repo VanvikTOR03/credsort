@@ -44,7 +44,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const unread = useApi<{ unread: number }>("notification", "/v1/notifications", { refresh: 20000 });
   const [menu, setMenu] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const first = path === "/sme/loans/new" && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("first") === "1";
+  // Focus mode: the loan request brings its own minimal header (logo and "Save and exit"), so the app chrome steps aside.
+  const focus = path === "/sme/loans/new";
   const active = (i: NavItem) => (i.href === HOME[kind] ? path === i.href : path.startsWith(i.href));
   useEffect(() => { setMenu(false); }, [path]);
   useEffect(() => {
@@ -58,15 +59,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     invalidate(); await reload(); router.push("/fiduciary"); toast("Back to your clients");
   }
 
+  if (focus) return <>{children}</>;
   return (
     <div className="shell">
       <header className="topbar">
         <div className="container">
           <Logo />
-          {!first && <nav className="topnav" aria-label="Main">{nav.map((i) => <Link key={i.href} href={i.href} aria-current={active(i) ? "page" : undefined}>{i.label}</Link>)}</nav>}
-          {first && <span className="topright t-foot">2 / 3</span>}
-          {!first && (
-            <div className="topright" ref={box}>
+          <nav className="topnav" aria-label="Main">{nav.map((i) => <Link key={i.href} href={i.href} aria-current={active(i) ? "page" : undefined}>{i.label}</Link>)}</nav>
+          <div className="topright" ref={box}>
               <Link href="/notifications" className="btn icon" aria-label={`Notifications${unread.data?.unread ? `, ${unread.data.unread} unread` : ""}`}>
                 <Icon name="bell" />{!!unread.data?.unread && <span className="bell-dot">{unread.data.unread > 9 ? "9+" : unread.data.unread}</span>}
               </Link>
@@ -83,24 +83,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 )}
               </div>
             </div>
-          )}
         </div>
       </header>
-      {s.org.kyb_status === "PENDING" && !first && (
+      {s.org.kyb_status === "PENDING" && (
         <div className="container" style={{ paddingTop: 16 }}><div className="banner"><Tile name="warning" tone="warn" size="sm" />Your organization is being verified. Some actions unlock afterwards.</div></div>
       )}
-      {acting && !first && (
+      {acting && (
         <div className="container" style={{ paddingTop: 16 }}>
           <div className="banner"><div className="grow" style={{ flex: 1 }}>Acting for <b>{acting.name}</b></div><Button size="sm" variant="secondary" onClick={stopActing}>Stop</Button></div>
         </div>
       )}
       <main className="page page-in" key={path}>{children}</main>
-      {kind === "SME" && !first && <Assistant />}
-      {!first && (
-        <nav className="tabbar" aria-label="Main">
-          {nav.map((i) => <Link key={i.href} href={i.href} className="tab" aria-current={active(i) ? "page" : undefined}><Icon name={i.icon} />{i.label}</Link>)}
-        </nav>
-      )}
+      {kind === "SME" && <Assistant />}
+      <nav className="tabbar" aria-label="Main">
+        {nav.map((i) => <Link key={i.href} href={i.href} className="tab" aria-current={active(i) ? "page" : undefined}><Icon name={i.icon} />{i.label}</Link>)}
+      </nav>
     </div>
   );
 }

@@ -76,7 +76,7 @@ function Checkout() {
         <h1 className="t-title">Payment successful</h1>
         <div className="num t-large">{amount}</div>
         <p className="t-foot">Reference {ref}</p>
-        <p className="t-foot">Returning to CredSort</p>
+        <p className="t-foot">Returning to Archia</p>
       </div></div></div></div>
     );
   }
@@ -86,7 +86,7 @@ function Checkout() {
       <div className="pay-box">
         <div className="hstack spread"><Logo href={`/sme/loans/${id}`} onClick={(e) => { if (window.opener && !back) { e.preventDefault(); window.close(); } }} /><span className="secure"><Icon name="lock" />Secure checkout</span></div>
         <form className="pay-card" onSubmit={submitCard} noValidate>
-          <div className="stack-s"><span className="t-over">CredSort unlock fee</span><div className="num t-large">{amount || <span className="skel" style={{ display: "inline-block", width: 120, height: 34 }} />}</div></div>
+          <div className="stack-s"><span className="t-over">Archia unlock fee</span><div className="num t-large">{amount || <span className="skel" style={{ display: "inline-block", width: 120, height: 34 }} />}</div></div>
           <div className="pay-tabs" role="tablist" aria-label="Payment method">
             <button type="button" role="tab" aria-selected={tab === "card"} onClick={() => setTab("card")}><span className="logos"><Visa h={20} /><Mastercard h={20} /></span></button>
             <button type="button" role="tab" aria-selected={tab === "twint"} onClick={() => setTab("twint")}><Twint h={20} /></button>

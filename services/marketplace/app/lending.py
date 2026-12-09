@@ -257,7 +257,7 @@ def select_offer(db: Database, quotes, ctx: AccessContext, offer_id: uuid.UUID, 
                                                                                     "lender_org_id": offer.lender_org_id, "other_lender_org_ids": others})
             record_audit(s, SVC, ctx, "offer.selected", f"offer/{offer_id}")
             return 200, {"offer_id": offer_id, "application_id": app.id, "status": "SELECTED",
-                         "note": "Complete the loan directly with the lender. CredSort charges its fee only once the lender confirms the payout."}
+                         "note": "Complete the loan directly with the lender. Archia charges its fee only once the lender confirms the payout."}
         return run_idempotent(s, org, idem_key, {"offer": str(offer_id)}, action)
 
 
@@ -313,7 +313,7 @@ def benchmark(db: Database) -> dict:
                               "avg(rate) as avg_rate, min(rate) as min_rate, max(rate) as max_rate from benchmark_observations "
                               "group by 1, 2 having count(*) >= 5 and count(distinct lender_key) >= 3 order by 1, 2")).all()
     return {"min_offers": 5, "min_lenders": 3, "illustrative": True, "groups": [{**dict(r._mapping), "avg_rate": q_amount(r.avg_rate)} for r in rows],
-            "note": "Illustrative aggregates from offers on CredSort. Shown only for groups with at least 5 offers from at least 3 lenders."}
+            "note": "Illustrative aggregates from offers on Archia. Shown only for groups with at least 5 offers from at least 3 lenders."}
 
 
 # --------------------------------------------------------------------------- matcher (consumer, best-effort notifications)

@@ -30,8 +30,8 @@ export function MorePage({ extra, danger }: { extra?: React.ReactNode; danger?: 
       </Section>
       </div>
       <Sheet open={del} onClose={() => setDel(false)} title={sent ? "Request received" : "Delete your data?"}>
-        <div className="stack">{sent ? <p>We started the deletion. Your data is removed from every part of CredSort. Some records must be kept by law and are anonymized instead.</p> : <>
-          <p>This removes your organization, your numbers and your requests from every part of CredSort. It cannot be undone. Records we must keep by law are anonymized.</p><ErrorNote error={err} />
+        <div className="stack">{sent ? <p>We started the deletion. Your data is removed from every part of Archia. Some records must be kept by law and are anonymized instead.</p> : <>
+          <p>This removes your organization, your numbers and your requests from every part of Archia. It cannot be undone. Records we must keep by law are anonymized.</p><ErrorNote error={err} />
           <Button block variant="danger" onClick={requestDelete}>Delete everything</Button></>}
           <Button block variant="plain" onClick={() => setDel(false)}>{sent ? "Close" : "Cancel"}</Button></div>
       </Sheet>

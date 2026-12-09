@@ -3,6 +3,7 @@ import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { Icon, Logo, Tile } from "@/components/Icon";
 import { Seg } from "@/components/ui";
+import { AuthSplit } from "@/components/PublicChrome";
 
 type Acct = { group: string; email: string; name: string; org: string; icon: string };
 type Tab = "company" | "lender" | "team";
@@ -25,7 +26,7 @@ export default function Demo() {
   const list = (accts ?? []).filter((a) => (tab === "company" ? a.group === "SME" : tab === "lender" ? a.group === "Lender" : ["Accountant", "Operator"].includes(a.group)));
 
   return (
-    <main className="auth">
+    <AuthSplit>
       <div className="auth-box">
         <div className="auth-card">
           <div className="auth-top">
@@ -50,6 +51,6 @@ export default function Demo() {
         </div>
         <div className="auth-links"><Link href="/login" className="btn plain">Back to sign in</Link></div>
       </div>
-    </main>
+    </AuthSplit>
   );
 }

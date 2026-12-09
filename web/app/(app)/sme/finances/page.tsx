@@ -4,7 +4,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { api, invalidate, newKey, useApi } from "@/lib/client/api";
 import { Button, Card, Empty, ErrorNote, List, ListSkeleton, Meter, PageHeader, Pill, Ring, Row, Section, Seg, Sheet, Skeleton } from "@/components/ui";
 import { Icon, Tile } from "@/components/Icon";
-import { useToast } from "@/components/Providers";
+import { useSession, useToast } from "@/components/Providers";
+import { chosenSource } from "@/lib/client/sources";
 import { CATEGORY, METRIC_GROUPS, METRIC_HELP, fmtMetric } from "@/lib/labels";
 import { ago, chf, date } from "@/lib/format";
 
@@ -99,7 +100,7 @@ function ScoreTab({ goData }: { goData: () => void }) {
   );
 }
 
-/* ---------------- Rating simulator ---------------- */
+/* ---------------- Assessment simulator ---------------- */
 function SimulatorTab() {
   const list = useApi<any[]>("intelligence", "/v1/assessments");
   const id = list.data?.[0]?.id;
@@ -133,7 +134,7 @@ function SimulatorTab() {
     <div className="two-col">
       <div className="stack-l">
       <Card className="stack enter">
-        <span className="t-over">Rating simulator</span>
+        <span className="t-over">Assessment simulator</span>
         {slider("Sales change", rev, setRev, -30, 30, 1, "%")}
         {slider("Cost reduction", cost, setCost, 0, 20, 1, "%")}
         {slider("Pay down debt from cash", debt, setDebt, 0, 200000, 5000, "CHF")}
@@ -166,7 +167,9 @@ function SimulatorTab() {
 /* ---------------- Data ---------------- */
 const DATASETS = [{ value: "muster", label: "Manufacturer" }, { value: "alpina", label: "Restaurant" }, { value: "pixelwerk", label: "Software" }];
 function DataTab() {
-  const toast = useToast();
+  const toast = useToast(), { session } = useSession();
+  const [picked, setPicked] = useState<string | null>(null);
+  useEffect(() => { setPicked(chosenSource(session!.actingFor?.id ?? session!.org.id)?.name ?? null); }, [session]);
   const q = useSearchParams();
   const conns = useApi<any[]>("accounting", "/v1/connections");
   const jobs = useApi<any[]>("accounting", "/v1/import-jobs", { refresh: 2500 });
@@ -192,7 +195,7 @@ function DataTab() {
       <Section title="Connected sources">
         {conns.loading ? <ListSkeleton rows={1} /> : conns.data?.length ? (
           <List>{conns.data.map((c) => (
-            <Row key={c.id} icon={c.source_type === "BEXIO" ? "plug" : "doc"} color={c.source_type === "BEXIO" ? "blue" : "gray"} title={c.source_type === "BEXIO" ? "bexio" : "Demo data"}
+            <Row key={c.id} icon={c.source_type === "BEXIO" ? "plug" : "doc"} color={c.source_type === "BEXIO" ? "blue" : "gray"} title={c.source_type === "BEXIO" ? "bexio" : picked ? `${picked} (simulated)` : "Sample data"}
               sub={c.last_import_at ? `Last import ${ago(c.last_import_at)} · figures to ${date(c.last_period_end)}` : "No import yet"} value={<Pill tone={c.status === "ACTIVE" ? "green" : "orange"}>{c.status === "ACTIVE" ? "Connected" : "Disconnected"}</Pill>}>
               {c.status === "ACTIVE" && <Button size="sm" variant="secondary" onClick={async () => { await api("accounting", "/v1/import-jobs", { method: "POST", body: { connection_id: c.id } }); invalidate(); toast("Refreshing your numbers"); }}>Refresh</Button>}
             </Row>
@@ -202,7 +205,7 @@ function DataTab() {
       <Section title="Add a source">
         <List>
           <Row icon="plug" color="blue" title="bexio" sub="Connect your real accounting" onClick={connectBexio} />
-          <Row icon="doc" color="gray" title="Try demo data" sub="Explore CredSort with a sample company" onClick={() => setSheet(true)} />
+          <Row icon="doc" color="gray" title="Try sample data" sub="Explore Archia with a sample company" onClick={() => setSheet(true)} />
         </List>
       </Section>
       {!!jobs.data?.length && (

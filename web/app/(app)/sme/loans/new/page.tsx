@@ -1,115 +1,237 @@
 "use client";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api, invalidate, newKey, useApi } from "@/lib/client/api";
-import { Button, Card, ErrorNote, Meter, PageHeader, Sheet } from "@/components/ui";
-import { Icon, Tile } from "@/components/Icon";
-import { useToast } from "@/components/Providers";
+import { ErrorNote, Meter } from "@/components/ui";
+import { Icon } from "@/components/Icon";
+import { BackButton, Choices, FlowCard, FlowPage, NextButton, Option } from "@/components/Flow";
+import { useSession, useToast } from "@/components/Providers";
 import { chf, date } from "@/lib/format";
 import { monthlyAnnuity } from "@/lib/loan";
+import { SOURCES, chosenSource, rememberSource, type ChosenSource, type Source } from "@/lib/client/sources";
 
-const PURPOSES = ["Machinery", "Working capital", "Vehicles", "Expansion", "Refinancing", "Property", "Inventory", "Succession"];
-const COLLATERAL = ["None", "Financed asset", "Property", "Receivables or stock", "Personal guarantee"];
+/*
+ * Loan request: four short steps (amount and term, purpose, financial data, review). Focus mode: no navigation, only
+ * "Save and exit", which stores a draft the company can continue from Loans. Every step can be revisited from the review.
+ */
+
+const MIN = 50_000, MAX = 5_000_000;
+const TERMS = [1, 2, 3, 4, 5, 7, 10].map((y) => ({ value: y, label: `${y} ${y === 1 ? "year" : "years"}` }));
+const PURPOSES: { name: string; icon: string; desc: string }[] = [
+  { name: "Machinery", icon: "bolt", desc: "Machines and equipment" },
+  { name: "Working capital", icon: "refresh", desc: "Bridge payments and stock" },
+  { name: "Vehicles", icon: "send", desc: "Company cars and trucks" },
+  { name: "Expansion", icon: "trend", desc: "Growth, new sites" },
+  { name: "Refinancing", icon: "loan", desc: "Replace an existing loan" },
+  { name: "Property", icon: "building", desc: "Buy or renovate premises" },
+  { name: "Inventory", icon: "grid", desc: "Goods and materials" },
+  { name: "Succession", icon: "handshake", desc: "Take over a company" },
+];
+const COLLATERAL = ["None", "Financed asset", "Property", "Receivables or stock", "Personal guarantee"].map((c) => ({ value: c, label: c }));
+
+const grouped = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, "'");
 
 function Page() {
-  const router = useRouter(), toast = useToast(), q = useSearchParams();
+  const router = useRouter(), toast = useToast(), q = useSearchParams(), { session } = useSession();
+  const org = session!.actingFor?.id ?? session!.org.id;
   const draftId = q.get("draft"), first = q.get("first") === "1";
+  const step = Math.min(4, Math.max(1, Number(q.get("step") ?? 1) || 1));
+
   const assess = useApi<any[]>("intelligence", "/v1/assessments", { refresh: 3000 });
   const conns = useApi<any[]>("accounting", "/v1/connections", { refresh: 3000 });
   const jobs = useApi<any[]>("accounting", "/v1/import-jobs", { refresh: 2000 });
-  const [amount, setAmount] = useState(250000), [years, setYears] = useState(5), [purpose, setPurpose] = useState(PURPOSES[0]), [collateral, setCollateral] = useState(COLLATERAL[1]);
-  const [agree, setAgree] = useState(false), [err, setErr] = useState<any>(null), [busy, setBusy] = useState(false);
-  const [inviteSheet, setInviteSheet] = useState(false), [idem] = useState(newKey);
 
+  const [raw, setRaw] = useState(""), [years, setYears] = useState(5), [purpose, setPurpose] = useState(""), [collateral, setCollateral] = useState("None");
+  const [pick, setPick] = useState<Source | null>(null), [file, setFile] = useState<File | null>(null), [aiOk, setAiOk] = useState(false), [accEmail, setAccEmail] = useState("");
+  const [connecting, setConnecting] = useState(false), [chosen, setChosen] = useState<ChosenSource | null>(null), [changing, setChanging] = useState(false);
+  const [agree, setAgree] = useState(false), [err, setErr] = useState<any>(null), [busy, setBusy] = useState(false), [saving, setSaving] = useState(false);
+  const [idem] = useState(newKey), [loaded, setLoaded] = useState(!draftId), fileRef = useRef<HTMLInputElement>(null), [over, setOver] = useState(false);
+
+  useEffect(() => { setChosen(chosenSource(org)); }, [org]);
   useEffect(() => {
     if (!draftId) return;
-    api("marketplace", `/v1/applications/${draftId}`).then((a) => { setAmount(Math.round(Number(a.amount))); setYears(Math.round(a.term_months / 12) || 1); if (a.purpose) setPurpose(a.purpose); if (a.collateral) setCollateral(a.collateral); }).catch(() => {});
+    api("marketplace", `/v1/applications/${draftId}`).then((a) => {
+      setRaw(String(Math.round(Number(a.amount)))); setYears(Math.round(a.term_months / 12) || 1);
+      if (a.purpose) setPurpose(a.purpose); if (a.collateral) setCollateral(a.collateral);
+    }).catch(() => {}).finally(() => setLoaded(true));
   }, [draftId]);
 
+  const amount = Number(raw || 0);
+  const amountErr = !raw ? "" : amount < MIN ? `The minimum is ${chf(MIN)}.` : amount > MAX ? `For more than ${chf(MAX)}, please contact us.` : "";
+  const ok1 = !!raw && !amountErr, ok2 = !!purpose;
   const hasData = !!assess.data?.length;
-  const importing = jobs.data?.some((j) => ["QUEUED", "RUNNING"].includes(j.status)) || (!!conns.data?.length && !hasData);
-  const progress = jobs.data?.find((j) => ["QUEUED", "RUNNING"].includes(j.status))?.progress ?? 10;
-  const monthly = useMemo(() => monthlyAnnuity(amount, 3.0, years * 12), [amount, years]);
-  const source = conns.data?.[0];
+  const running = jobs.data?.find((j) => ["QUEUED", "RUNNING"].includes(j.status));
+  const importing = connecting || !!running || (!!conns.data?.length && !hasData && !assess.loading);
+  const monthly = useMemo(() => (ok1 ? monthlyAnnuity(amount, 3.0, years * 12) : 0), [amount, years, ok1]);
+  const latest = conns.data?.[0];
+  const sourceName = chosen?.name ?? (latest?.source_type === "BEXIO" ? "bexio" : "Sample data");
 
-  async function demoData() {
+  // Back and Continue change the URL, so browser Back and a reload keep the user on the same step.
+  const go = (n: number) => {
+    const p = new URLSearchParams(); if (draftId) p.set("draft", draftId); if (first) p.set("first", "1"); if (n > 1) p.set("step", String(n));
+    router.push(`/sme/loans/new${p.toString() ? `?${p}` : ""}`);
+  };
+  useEffect(() => { if (loaded && step > 1 && !ok1) go(1); else if (loaded && step > 2 && !ok2) go(2); }, [loaded, step]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const body = () => ({ amount: String(amount), term_months: years * 12, purpose: purpose || null, collateral: collateral === "None" ? null : collateral, ...(hasData ? { assessment_id: assess.data![0].id } : {}) });
+
+  async function saveAndExit() {
+    if (!ok1) { router.push("/sme"); return; }
+    setSaving(true);
     try {
+      if (draftId) await api("marketplace", `/v1/applications/${draftId}`, { method: "PATCH", body: body() });
+      else await api("marketplace", "/v1/applications", { method: "POST", body: body() });
+      invalidate(); toast("Draft saved. Continue any time under Loans."); router.push("/sme");
+    } catch (e: any) { toast(e.detail ?? "Could not save the draft", "error"); setSaving(false); }
+  }
+
+  /** Simulated connection: every source runs the synthetic import through the real accounting pipeline. */
+  async function connect(src: Source, detail?: string) {
+    setConnecting(true);
+    try {
+      await new Promise((r) => setTimeout(r, 900)); // the time a real OAuth hand-off or upload would take
       const c = await api("accounting", "/v1/connections", { method: "POST", body: { source_type: "SYNTHETIC", dataset: "muster" } });
       await api("accounting", "/v1/import-jobs", { method: "POST", body: { connection_id: c.id } });
-      invalidate();
-    } catch (e: any) { toast(e.detail, "error"); }
+      const ch = { key: src.key, name: src.name, detail }; rememberSource(org, ch); setChosen(ch); setChanging(false); setPick(null); setFile(null);
+      invalidate(); toast(src.kind === "person" ? "Request sent. In this demo your accountant answers right away." : `${src.name}: importing your figures`);
+    } catch (e: any) { toast(e.detail ?? "Could not connect", "error"); }
+    finally { setConnecting(false); }
   }
-  async function bexio() {
-    try { const r = await api("accounting", "/v1/connections/bexio/authorize"); location.href = r.url; }
-    catch (e: any) { toast(e.code === "bexio_not_configured" ? "bexio is not set up on this server" : e.detail, "error"); }
-  }
+
   async function submit() {
     setErr(null); setBusy(true);
     try {
-      const body = { amount: String(amount), term_months: years * 12, purpose, collateral: collateral === "None" ? null : collateral, assessment_id: assess.data![0].id };
       let id = draftId;
-      if (id) await api("marketplace", `/v1/applications/${id}`, { method: "PATCH", body });
-      else id = (await api("marketplace", "/v1/applications", { method: "POST", body })).id;
+      if (id) await api("marketplace", `/v1/applications/${id}`, { method: "PATCH", body: body() });
+      else id = (await api("marketplace", "/v1/applications", { method: "POST", body: body() })).id;
       await api("marketplace", `/v1/applications/${id}/publication`, { method: "POST", body: {}, idem });
       invalidate(); router.push(`/sme/loans/${id}`);
     } catch (e: any) { setErr(e); setBusy(false); }
   }
 
+  const header = <button type="button" className="btn secondary sm" onClick={saveAndExit} disabled={saving}>{saving && <span className="spinner" />}Save and exit</button>;
+  if (!loaded) return <FlowPage right={header}><span className="spinner" /></FlowPage>;
+  const label = first ? "Your first loan request" : "Loan request";
+
   return (
-    <div>
-      <PageHeader title="Loan request" back={first ? undefined : "/sme/loans"} />
-      <div className="need-grid">
-        <div className="stack-l" style={{ gap: 20 }}>
-          <Card className="stack-l" style={{ gap: 28 }}>
-            <div className="stack">
-              <div className="hstack spread"><label className="t-over" htmlFor="amt">Amount</label><b className="num t-title">{chf(amount)}</b></div>
-              <input id="amt" className="range" type="range" min={25000} max={2000000} step={5000} value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
-              <div className="hstack spread t-cap"><span>CHF 25k</span><span>CHF 2M</span></div>
+    <FlowPage right={header}>
+      {step === 1 && (
+        <FlowCard label={label} step={1} total={4} title="How much financing do you need?" lede="An estimate is fine. You can change it until you send the request." onSubmit={() => ok1 && go(2)}
+          actions={<><span className="spacer" /><NextButton disabled={!ok1} /></>}>
+          <div>
+            <label className="lbl" htmlFor="amt">Amount</label>
+            <div className={`money ${amountErr ? "err" : ""}`}>
+              <span className="cur">CHF</span>
+              <input id="amt" inputMode="numeric" autoComplete="off" placeholder="250'000" value={grouped(raw)} autoFocus aria-invalid={!!amountErr} aria-describedby="amt-hint"
+                onChange={(e) => setRaw(e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 8))} />
             </div>
-            <div className="stack">
-              <div className="hstack spread"><label className="t-over" htmlFor="term">Term</label><b className="num t-title">{years} {years === 1 ? "year" : "years"}</b></div>
-              <input id="term" className="range" type="range" min={1} max={10} step={1} value={years} onChange={(e) => setYears(Number(e.target.value))} />
-              <div className="hstack spread t-cap"><span>1 year</span><span>10 years</span></div>
-            </div>
-          </Card>
-          <Card className="stack">
-            <span className="t-over">Purpose</span>
-            <div className="hstack wrap">{PURPOSES.map((p) => <button key={p} className="chip" aria-pressed={purpose === p} onClick={() => setPurpose(p)}>{p}</button>)}</div>
-            <label className="t-over" htmlFor="col" style={{ marginTop: 8 }}>Collateral</label>
-            <select id="col" className="in" value={collateral} onChange={(e) => setCollateral(e.target.value)}>{COLLATERAL.map((c) => <option key={c}>{c}</option>)}</select>
-          </Card>
-          <Card className="stack">
-            <span className="t-over">Accounts</span>
-            {hasData && source ? (
-              <div className="hstack"><Tile name="check" size="sm" tone="ok" /><div style={{ flex: 1 }}>{source.source_type === "BEXIO" ? "bexio" : "Demo accounts"}<span className="muted"> · {date(source.last_period_end)}</span></div></div>
-            ) : importing ? (
-              <div className="hstack"><span className="spinner" /><div style={{ flex: 1 }}><Meter value={progress} label="Import progress" /></div></div>
-            ) : (
-              <div className="grid c2">
-                <button className="btn secondary" onClick={bexio}><Icon name="refresh" />bexio</button>
-                <button className="btn secondary" onClick={demoData}><Icon name="doc" />Demo accounts</button>
-                <button className="btn secondary" disabled><Icon name="upload" />Upload</button>
-                <button className="btn secondary" onClick={() => setInviteSheet(true)}><Icon name="people" />Fiduciary</button>
+            <p id="amt-hint" className={`hint ${amountErr ? "err" : ""}`}>{amountErr || `Between ${chf(MIN)} and ${chf(MAX)}.`}</p>
+          </div>
+          <div>
+            <span className="lbl">Term</span>
+            <Choices label="Term" value={years} options={TERMS} onChange={setYears} />
+          </div>
+          {ok1 && <div className="note"><Icon name="info" /><div>About <b>{chf(monthly)}</b> a month over {years} {years === 1 ? "year" : "years"}, at an illustrative 3.0% a year. Real offers depend on your figures and the lender.</div></div>}
+        </FlowCard>
+      )}
+
+      {step === 2 && (
+        <FlowCard label={label} step={2} total={4} title="What is the financing for?" lede="Lenders specialise. The purpose helps us show your request to the right ones." onSubmit={() => ok2 && go(3)} wide
+          actions={<><BackButton onClick={() => router.back()} /><NextButton disabled={!ok2} /></>}>
+          <div className="opts" role="radiogroup" aria-label="Purpose" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))" }}>
+            {PURPOSES.map((p) => <Option key={p.name} checked={purpose === p.name} onSelect={() => setPurpose(p.name)} icon={p.icon} name={p.name} desc={p.desc} />)}
+          </div>
+          <div>
+            <span className="lbl">Collateral you could offer <span className="muted">(optional)</span></span>
+            <Choices label="Collateral" value={collateral} options={COLLATERAL} onChange={setCollateral} />
+          </div>
+        </FlowCard>
+      )}
+
+      {step === 3 && (
+        <FlowCard label={label} step={3} total={4} title="Add your financial figures" wide
+          lede="Lenders compare companies on the same figures: revenue, profit, debt and cash. Choose where yours come from."
+          actions={<><BackButton onClick={() => router.back()} /><NextButton type="button" disabled={!hasData || importing} onClick={() => go(4)} /></>}>
+          {hasData && !changing && !importing ? (
+            <div className="stack-s">
+              <div className="picked">
+                <span className="ic"><Icon name="check" /></span>
+                <div className="grow"><div className="nm">{sourceName}{chosen?.detail ? ` · ${chosen.detail}` : ""}</div><div className="meta">Figures up to {date(latest?.last_period_end)} imported</div></div>
+                <button type="button" className="inline-link" onClick={() => setChanging(true)}>Use another source</button>
               </div>
-            )}
-          </Card>
-        </div>
+              <span className="source-note"><Icon name="check" />Your figures are ready. Lenders see them without your company name.</span>
+            </div>
+          ) : importing ? (
+            <div className="stack-s" aria-live="polite">
+              <div className="hstack spread"><b>{connecting ? `Connecting ${pick?.name ?? ""}…` : "Importing your figures…"}</b><span className="t-foot num">{running?.progress ?? 10}%</span></div>
+              <Meter value={connecting ? 5 : running?.progress ?? 10} label="Import progress" />
+              <p className="t-foot">This takes a few seconds. We check the figures and calculate your preliminary assessment.</p>
+            </div>
+          ) : (
+            <>
+              <div className="opts" role="radiogroup" aria-label="Source of your figures" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(148px, 1fr))" }}>
+                {SOURCES.map((s) => <Option key={s.key} checked={pick?.key === s.key} onSelect={() => { setPick(s); setFile(null); }} icon={s.icon} name={s.name} desc={s.desc} />)}
+              </div>
+              {pick && (
+                <div className="stack" key={pick.key} style={{ animation: "rise .25s var(--ease) both" }}>
+                  {pick.kind === "software" && (
+                    <div className="note"><Icon name="lock" /><div style={{ flex: 1 }}>You sign in at {pick.key === "other" ? "your provider" : pick.name} and allow read-only access to your bookkeeping. Archia never sees your password.</div></div>
+                  )}
+                  {pick.kind === "file" && (
+                    <>
+                      <label className={`dropzone ${over ? "over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
+                        onDrop={(e) => { e.preventDefault(); setOver(false); if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]); }}>
+                        <Icon name="upload" />
+                        <b>{file ? file.name : pick.key === "pdf" ? "Drop your annual report here" : "Drop your Excel or CSV file here"}</b>
+                        <span className="t-foot">{file ? `${Math.max(1, Math.round(file.size / 1024))} KB · click to choose another file` : <>or <span className="inline-link">choose a file</span> ({pick.accept})</>}</span>
+                        <input ref={fileRef} type="file" accept={pick.accept} hidden onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+                      </label>
+                      {pick.key === "pdf" && <label className="check"><input type="checkbox" checked={aiOk} onChange={(e) => setAiOk(e.target.checked)} /><span>Let Archia's AI read the figures from the document. You check them before anything is shared.</span></label>}
+                      {pick.key === "excel" && <p className="t-foot">Two closed financial years, balance sheet and income statement. Any layout works; you confirm the figures afterwards.</p>}
+                    </>
+                  )}
+                  {pick.kind === "person" && (
+                    <div>
+                      <label className="lbl" htmlFor="acc">Your accountant's email</label>
+                      <input id="acc" className="in" type="email" value={accEmail} onChange={(e) => setAccEmail(e.target.value)} placeholder="name@treuhand.ch" />
+                      <p className="hint">They get a link to upload or connect your figures. You can continue as soon as they have.</p>
+                    </div>
+                  )}
+                  {pick.kind === "sample" && <div className="note"><Icon name="info" /><div>Loads the figures of a fictitious manufacturing company, so you can try every step.</div></div>}
+                  <div className="hstack" style={{ justifyContent: "flex-end", gap: 10 }}>
+                    {changing && <button type="button" className="btn secondary" onClick={() => { setChanging(false); setPick(null); }}>Cancel</button>}
+                    <button type="button" className="btn"
+                      disabled={(pick.kind === "file" && (!file || (pick.key === "pdf" && !aiOk))) || (pick.kind === "person" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(accEmail))}
+                      onClick={() => connect(pick, pick.kind === "file" ? file?.name : pick.kind === "person" ? accEmail : undefined)}>
+                      {pick.kind === "software" ? `Connect ${pick.key === "other" ? "software" : pick.name}` : pick.kind === "file" ? "Import file" : pick.kind === "person" ? "Send request" : "Load sample data"}
+                    </button>
+                  </div>
+                </div>
+              )}
+              {changing && !pick && <div><button type="button" className="inline-link" onClick={() => setChanging(false)}>Keep {sourceName}</button></div>}
+              <p className="t-cap">Prototype: connections and uploads are simulated and load sample figures.</p>
+            </>
+          )}
+        </FlowCard>
+      )}
 
-        <aside className="panel stack">
-          <dl className="kv"><dt>Amount</dt><dd>{chf(amount)}</dd><dt>Term</dt><dd>{years} {years === 1 ? "year" : "years"}</dd><dt>Purpose</dt><dd>{purpose}</dd></dl>
-          <hr className="sep" />
-          <div className="kpi"><span className="l">Monthly</span><span className="v">≈ {chf(monthly)}</span><span className="c">3.0% a year, illustrative</span></div>
-          <hr className="sep" />
-          <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /><span>Share my full profile with matching lenders.</span></label>
+      {step === 4 && (
+        <FlowCard label={label} step={4} total={4} title="Check and send" lede="Matching lenders see your request without your company name. You decide later who gets to know you."
+          onSubmit={() => hasData && agree && !busy && submit()}
+          actions={<><BackButton onClick={() => router.back()} /><NextButton disabled={!hasData || !agree} busy={busy}>Request offers</NextButton></>}>
+          <div className="summary">
+            <div><span className="k">Amount</span><span className="v num">{chf(amount)}</span><button type="button" className="inline-link" onClick={() => go(1)}>Edit</button></div>
+            <div><span className="k">Term</span><span className="v">{years} {years === 1 ? "year" : "years"}</span><button type="button" className="inline-link" onClick={() => go(1)}>Edit</button></div>
+            <div><span className="k">Purpose</span><span className="v">{purpose}</span><button type="button" className="inline-link" onClick={() => go(2)}>Edit</button></div>
+            <div><span className="k">Collateral</span><span className="v">{collateral}</span><button type="button" className="inline-link" onClick={() => go(2)}>Edit</button></div>
+            <div><span className="k">Figures</span><span className="v">{hasData ? sourceName : "Missing"}</span><button type="button" className="inline-link" onClick={() => go(3)}>{hasData ? "Edit" : "Add"}</button></div>
+          </div>
+          <div className="note"><Icon name="info" /><div>About <b>{chf(monthly)}</b> a month at an illustrative 3.0% a year. Lenders send indicative offers, usually within a few days.</div></div>
+          <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /><span>Share my profile with matching lenders. They see my figures without my company name until I choose to continue. <a href="/privacy#lenders" target="_blank" rel="noopener">What lenders see</a></span></label>
           <ErrorNote error={err} />
-          <Button block onClick={submit} loading={busy} disabled={!hasData || !agree}>Request offers</Button>
-        </aside>
-      </div>
-
-      <Sheet open={inviteSheet} onClose={() => setInviteSheet(false)} title="Fiduciary">
-        <div className="stack"><p>Enter your fiduciary's code under More, Accountant.</p><Button block variant="secondary" onClick={() => setInviteSheet(false)}>Close</Button></div>
-      </Sheet>
-    </div>
+        </FlowCard>
+      )}
+    </FlowPage>
   );
 }
 export default function NewLoan() { return <Suspense><Page /></Suspense>; }

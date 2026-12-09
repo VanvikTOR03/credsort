@@ -19,7 +19,7 @@ export const CHARGE_STATUS: Record<string, { label: string; tone: Tone; help: st
   PAYABLE: { label: "Payable", tone: "orange", help: "The dispute window has passed. You will receive an invoice." },
   HELD: { label: "On hold", tone: "red", help: "Paused while your dispute is reviewed." },
   CANCELLED: { label: "Cancelled", tone: undefined, help: "The loan was cancelled, so nothing is due." },
-  WAIVED: { label: "Waived", tone: "green", help: "CredSort waived this fee." },
+  WAIVED: { label: "Waived", tone: "green", help: "Archia waived this fee." },
   PAID: { label: "Paid", tone: "green", help: "Thank you." },
   NO_FEE: { label: "No fee", tone: undefined, help: "No price was set when this offer was made, so nothing is due." },
 };

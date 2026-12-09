@@ -37,7 +37,7 @@ export default function LenderOffers() {
       ))}
       <Sheet open={!!act} onClose={() => setAct(null)} title={act?.kind === "payout" ? "Confirm the payout?" : act?.kind === "cancel" ? "Cancel this loan?" : "Withdraw this offer?"}>
         {act && <div className="stack">
-          <p>{act.kind === "payout" ? `Only confirm after ${chf(act.o.amount)} has actually been paid to the company. CredSort never handles loan money.` : act.kind === "cancel" ? "The company is told, and no fee is due for this loan." : "The company will no longer see this offer."}</p>
+          <p>{act.kind === "payout" ? `Only confirm after ${chf(act.o.amount)} has actually been paid to the company. Archia never handles loan money.` : act.kind === "cancel" ? "The company is told, and no fee is due for this loan." : "The company will no longer see this offer."}</p>
           <ErrorNote error={err} />
           <Button block variant={act.kind === "payout" ? undefined : "danger"} onClick={run}>{act.kind === "payout" ? "Yes, money was paid out" : act.kind === "cancel" ? "Cancel loan" : "Withdraw"}</Button>
           <Button block variant="plain" onClick={() => setAct(null)}>Back</Button>

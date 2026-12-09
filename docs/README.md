@@ -1,15 +1,16 @@
-# CredSort
+# Archia (formerly CredSort)
 
-**One Profile. Many Lenders. Your Best Rate.**
+**Business loans, made simple and transparent.**
 
-CredSort is a Swiss FinTech platform connecting small and medium-sized enterprises (SMEs) with banks and other lenders.
+Archia is a Swiss FinTech platform connecting small and medium-sized enterprises (SMEs) with banks and other lenders.
 
-By integrating with accounting software such as bexio, CredSort analyzes financial data, generates standardized creditworthiness assessments, and helps SMEs find competitive financing offers.
+Using figures from accounting software such as bexio, Excel files or annual reports, Archia analyzes financial data, generates standardized creditworthiness assessments, and lets SMEs compare indicative offers from matching lenders.
 
 ### Key Features
 
-- **Accounting Integration:** Automated financial data import via bexio API.
-- **Financial Assessment:** Credit scoring based on financial indicators.
+- **Guided onboarding:** Company lookup in the commercial register, then a four-step loan request.
+- **Any data source:** bexio API, other accounting software, Excel, annual report or the company's accountant (simulated in the prototype except bexio).
+- **Preliminary assessment:** Explainable assessment based on financial indicators, with a data-quality grade.
 - **Lender Matching:** Customizable filters to connect lenders with suitable SMEs.
 - **Loan Comparison:** Compare interest rates and financing conditions.
 - **AI Financial Advisor:** Personalized financial insights and recommendations.
@@ -21,8 +22,9 @@ Service-based architecture: Next.js (web app + BFF) · FastAPI services (Python)
 
 ### Documentation
 
+- [Brand, UX principles and demo journey](design/README.md): Archia colours, type and logo; Norman's design principles applied; sign-up and loan request screens; what is simulated
 - [Architecture overview](architecture/README.md): review, use case and screens, domain and service model, architecture characteristics, style selection and trade-offs, runtime and integration, failure modes, security, deployment
-- [Architecture Decision Records](adr/README.md): 32 ADRs
+- [Architecture Decision Records](adr/README.md): 33 ADRs
 - [Master Product & Development Plan v1](CredSort_Master_Product_Development_Plan_EN_v1.md)
 - [Architecture & Implementation Plan v1](CredSort_Architecture_Implementation_Plan_EN_v1.md)
 - [Diagrams as Code](CredSort_Diagrams_as_Code_EN.md)

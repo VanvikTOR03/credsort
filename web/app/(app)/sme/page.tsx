@@ -24,7 +24,7 @@ export default function SmeHome() {
     const rank = (x: any) => (x.status === "FUNDED" && daysLeft(x.dispute_until) > 0 ? 0 : x.status === "OFFER_SELECTED" ? 1 : x.status === "PUBLISHED" && x.open_offers > 0 ? 2 : x.status === "PUBLISHED" ? 3 : x.status === "DRAFT" ? 4 : 9);
     const active = [...(apps.data ?? [])].sort((p, q) => rank(p) - rank(q)).find((x) => rank(x) < 9);
     if (!conns.data?.length) return { icon: "plug", title: "Add your accounts", cta: "Add accounts", href: "/sme/finances?tab=data" };
-    if (!latest) return { icon: "gauge", title: "Calculating your rating", cta: "View", href: "/sme/finances?tab=data" };
+    if (!latest) return { icon: "gauge", title: "Calculating your assessment", cta: "View", href: "/sme/finances?tab=data" };
     if (active?.status === "FUNDED" && active.dispute_until && daysLeft(active.dispute_until) > 0) return { icon: "calendar", title: `Paid out · ${daysLeft(active.dispute_until)} days to report a problem`, cta: "View loan", href: `/sme/loans/${active.id}` };
     if (active?.status === "OFFER_SELECTED") return { icon: "clock", title: "Waiting for payout", cta: "View loan", href: `/sme/loans/${active.id}` };
     if (active?.status === "PUBLISHED" && active.open_offers > 0) return { icon: "loan", title: `${active.open_offers} ${active.open_offers > 1 ? "offers" : "offer"} to compare`, cta: "Compare", href: `/sme/loans/${active.id}` };
@@ -45,13 +45,13 @@ export default function SmeHome() {
 
           <div className="kpis">
             <Card className="kpi enter" style={{ "--i": 1 } as any}>
-              <span className="l">Rating</span>
+              <span className="l">Preliminary assessment</span>
               <span className="v" style={{ color: latest ? CATEGORY[latest.category]?.color : undefined }}>{latest ? latest.category : "n/a"}</span>
               <div className="meter" style={{ marginTop: 6 }}><i style={{ width: `${latest?.score ?? 0}%` }} /></div>
               <span className="c">{latest ? `${latest.score} of 100 · ${CATEGORY[latest.category]?.word}${latest.source_type === "SYNTHETIC" ? " · demo data" : ""}` : ""}</span>
             </Card>
             <Card className="kpi enter" style={{ "--i": 2 } as any}>
-              <span className="l">Fair rate range</span>
+              <span className="l">Indicative rate range</span>
               <span className="v">{fmtRange(range)}</span>
               {range && <RangeBar range={range} />}
               <span className="c">Similar companies, illustrative</span>
@@ -60,7 +60,7 @@ export default function SmeHome() {
 
           <Section title="More">
             <List>
-              <Row icon="sliders" title="Rating simulator" href="/sme/finances?tab=whatif" />
+              <Row icon="sliders" title="Assessment simulator" href="/sme/finances?tab=whatif" />
               <Row icon="shield" title="Privacy" href="/sme/privacy" />
               <Row icon="receipt" title="Fees" href="/sme/fees" />
             </List>

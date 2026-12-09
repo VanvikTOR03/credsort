@@ -10,7 +10,7 @@ const ACCOUNTS = [
   { group: "Lender", email: "peter.imhof@kantonalbank-bern.demo", name: "Peter Imhof", org: "Kantonalbank Bern", icon: "bank" },
   { group: "Lender", email: "dana.vogel@helvetia-debt.demo", name: "Dana Vogel", org: "Helvetia Debt Partners", icon: "bank" },
   { group: "Accountant", email: "marco.rossi@treuhand-rossi.demo", name: "Marco Rossi", org: "Treuhand Rossi AG", icon: "people" },
-  { group: "Operator", email: "ops@credsort.demo", name: "CredSort Operations", org: "CredSort", icon: "shield" },
+  { group: "Operator", email: "ops@credsort.demo", name: "Archia Operations", org: "Archia", icon: "shield" },
 ];
 export async function GET() {
   if (AUTH_MODE !== "dev") return NextResponse.json({ detail: "not found" }, { status: 404 });

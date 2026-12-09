@@ -5,7 +5,7 @@ import { Tile } from "./Icon";
 import { Sheet } from "./ui";
 
 type Msg = { role: "user" | "assistant"; content: string };
-const SUGGESTIONS = ["How can I improve my rating?", "Why is my rating what it is?", "What does debt / EBITDA mean?"];
+const SUGGESTIONS = ["How can I improve my assessment?", "Why is my assessment what it is?", "What does debt / EBITDA mean?"];
 
 /** The company's coach. Answers only from the company's own verified figures; the service rejects replies with invented numbers. */
 export function Assistant() {

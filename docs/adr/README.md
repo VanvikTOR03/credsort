@@ -81,3 +81,4 @@ All ADRs are **Proposed** until the team accepts them.
 | [0018](0018-web-app-and-bff.md) | One Next.js app as BFF; portals as route groups; services unreachable from the browser |
 | [0024](0024-deployment.md) | Docker Compose (offline/live demo profiles); managed Kubernetes in Switzerland/EU for the pilot |
 | [0029](0029-observability.md) | OpenTelemetry across HTTP and messages; allowlist logging; consistency-model alerts |
+| [0033](0033-public-front-door-and-guided-onboarding.md) | Public landing page; sign-up and loan request as step-by-step flows; company lookup in the commercial register (demo list for now); any financial data source |

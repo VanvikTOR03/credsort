@@ -73,8 +73,8 @@ export default function LoanDetail() {
       {a.status === "PUBLISHED" && (
         <div className="stack-l">
           <div className="kpis">
-            {assessment && <Card className="kpi"><span className="l">Rating</span><span className="v" style={{ color: CATEGORY[assessment.category]?.color }}>{assessment.category}</span><span className="c">{assessment.score} of 100</span></Card>}
-            {range && <Card className="kpi"><span className="l">Fair rate range</span><span className="v">{fmtRange(range)}</span><RangeBar range={range} /></Card>}
+            {assessment && <Card className="kpi"><span className="l">Preliminary assessment</span><span className="v" style={{ color: CATEGORY[assessment.category]?.color }}>{assessment.category}</span><span className="c">{assessment.score} of 100</span></Card>}
+            {range && <Card className="kpi"><span className="l">Indicative rate range</span><span className="v">{fmtRange(range)}</span><RangeBar range={range} /></Card>}
           </div>
 
           {n > 0 && !unlocked && (

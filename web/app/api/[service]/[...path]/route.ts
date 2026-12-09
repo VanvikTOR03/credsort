@@ -22,7 +22,7 @@ async function proxy(req: NextRequest, { params }: { params: { service: string; 
     const text = await r.text();
     return new NextResponse(text || null, { status: r.status, headers: { "content-type": r.headers.get("content-type") ?? "application/json" } });
   } catch {
-    return NextResponse.json({ type: "about:blank", title: "Service unavailable", status: 503, code: "upstream_unavailable", detail: "That part of CredSort is not responding. Please try again in a moment." }, { status: 503 });
+    return NextResponse.json({ type: "about:blank", title: "Service unavailable", status: 503, code: "upstream_unavailable", detail: "That part of Archia is not responding. Please try again in a moment." }, { status: 503 });
   }
 }
 export { proxy as GET, proxy as POST, proxy as PUT, proxy as PATCH, proxy as DELETE };

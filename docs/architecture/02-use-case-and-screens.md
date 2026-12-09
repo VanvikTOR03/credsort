@@ -1,4 +1,4 @@
-# 02 — How CredSort Works: Use Case, Users, Screens, Business Model
+# 02 — How Archia (formerly CredSort) Works: Use Case, Users, Screens, Business Model
 
 **Date:** 2026-11-19 · **Revision:** 2 · **Status:** Proposed
 
@@ -53,15 +53,16 @@ After selection, the lender and the SME complete the loan **directly** (contract
 
 | # | Screen | Purpose | Key content and actions | Service(s) | Priority |
 |---|---|---|---|---|---|
-| S1 | **Sign-up & company onboarding** | Account and company | Login with MFA (Keycloak); company name, UID (CHE-…), legal form, industry, employees; invite members; KYB status; referral code (fiduciary) | Identity | P0 |
+| S0 | **Landing page** | Explain the service to visitors | Headline, Get started, Sign in top right, three steps, rate example, for companies / for lenders, trust facts, Privacy and Terms ([ADR-0033](../adr/0033-public-front-door-and-guided-onboarding.md)) | Web | P0 |
+| S1 | **Sign-up & company onboarding** (3 steps) | Account and company | 1 find the company in the commercial register (type-ahead; demo list instead of Zefix) with eligibility check; 2 register facts read-only, industry and size; 3 name, business email, password, optional invitation code, terms and privacy (linked). KYB status | Identity (+ register lookup in the BFF) | P0 |
 | S2 | **Fees** | What the SME pays, and when | "You pay only if a loan is funded"; expected fee per offer (signed quote); charges with status (payable after 14 days, held, cancelled); amounts **TBD** until decided | Billing | P0 (display) |
-| S3 | **Data connection** | Bring accounting data in | Connect bexio (OAuth) or choose a synthetic dataset; import jobs (pending / running / completed / failed), last update, retry | Accounting Integration | P0 |
+| S3 | **Data connection** | Bring accounting data in | Any source: bexio (OAuth), Abacus, Banana, other software, Excel/CSV, annual report PDF (AI reading with consent), ask the accountant, sample data. Prototype: all except the bexio adapter are simulated with the synthetic import. Import progress, last update, retry | Accounting Integration | P0 |
 | S4 | **Financial dashboard** | Understand the financial position | Revenue and growth, EBITDA margin, equity ratio, current ratio, Debt/EBITDA, receivables aging; trends; quality flags; *unavailable* shown as such, never as 0 | Financial Intelligence | P0 |
 | S5 | **Assessment** | Preliminary, explainable assessment | Category/score, positive and negative factors, missing information, **Data Confidence** (separate), pipeline versions, disclaimer "not a bank rating" | Financial Intelligence | P0 |
 | S6 | **AI advisor & rating simulator** (tab "Simulator") | Explore improvements | Explanation; recommendations; scenario such as "reduce debt by CHF 200,000" with before/after (calculated deterministically, explained by AI) | Advisory + Financial Intelligence (+ Billing entitlement) | P1 |
-| S7 | **Loan application wizard** | Describe the financing need | Amount, term, purpose, collateral, additional information; draft | Marketplace | P0 |
+| S7 | **Loan application wizard** (4 steps) | Describe the financing need | 1 amount (text box, CHF 50'000 to 5'000'000) and term; 2 purpose cards and optional collateral; 3 financial figures (S3 inline); 4 review with Edit per row, consent, Request offers. "Save and exit" keeps a draft | Marketplace (+ Accounting, Intelligence) | P0 |
 | S8 | **Publish & consent** | Decide what lenders may see and use | Field allowlist; recipient scope; **preview "what lenders see"** (the frozen published profile); publish (free) | Marketplace (+ Intelligence for the profile, Billing for the quote) | P0 |
-| S9 | **Offers & comparison** | Compare offers | Rate, fees, amount, maturity, repayment schedule, collateral, **total financing cost**, CredSort fee per offer; illustrative fair-rate band (P1); sort by the SME's chosen key | Marketplace (+ Billing quotes) | P0 (band P1) |
+| S9 | **Offers & comparison** | Compare offers | Rate, fees, amount, maturity, repayment schedule, collateral, **total financing cost**, CredSort fee per offer; illustrative indicative rate range (P1); sort by the SME's chosen key | Marketplace (+ Billing quotes) | P0 (band P1) |
 | S10 | **Select offer** | Choose exactly one | Confirmation, conflict handling ("offer no longer available", "this offer's quote has expired, ask the lender to resubmit") | Marketplace | P0 |
 | S11 | **Access requests** | Control full disclosure | A lender requests full access → approve or deny per lender; revoke (copies already received cannot be recalled) | Marketplace | P0 |
 | S12 | **Activity log** | Transparency about data use | Who viewed or used which data and when, across all services | Audit | P0 |
