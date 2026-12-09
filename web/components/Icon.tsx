@@ -79,7 +79,7 @@ export function Logo({ size = "sm", href = "/", onClick, light }: { size?: "xs" 
 }
 /** The lavender arc on its own, for the app icon and decorative use. */
 export function Arc({ className = "arc" }: { className?: string }) {
-  return <svg className={className} viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="M6 27C28 1 72 1 94 22" /></svg>;
+  return <svg className={className} viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30C22 -2 74 -6 100 16" /></svg>;
 }
 /** App icon (favicon, assistant button): the "A" under the arc on a primary squircle. */
 export function AppMark({ size = 36 }: { size?: number }) {
