@@ -22,9 +22,9 @@ Status colours are the only other hues: green good, amber warning, red problem. 
 
 **Logo.** The `Archia` wordmark in Manrope ExtraBold with the lavender arc above it, from the apex of the "A" to the end of the word. White version on dark surfaces. The app icon (favicon, `web/app/icon.svg`) is the white "A" under the arc on a primary rounded square. One component renders it everywhere: `Logo` in `web/components/Icon.tsx`.
 
-**Gradients** (title 135° Deep → Primary → Arc; chapter radial) belong to slides. In the app they appear only on the landing page's call-to-action band and the "for lenders" card; screens stay white and calm.
+**Gradients** (title 135° Deep → Primary → Arc; chapter radial) belong to slides. They are not used in the app; screens stay white and calm.
 
-**Photography.** The landing page and sign-in use one photo of the Matterhorn at dusk (Unsplash, "Explore with Joshua", free Unsplash licence, credited on the page). A night-blue overlay keeps the headline readable (WCAG contrast) and ties the photo to the palette. Until the image is saved into `web/public`, it loads from Unsplash's CDN; without network the hero falls back to the Deep colour, so the demo still works offline.
+**Photography.** The landing page and sign-in use one photo of the Matterhorn at dusk (Unsplash, "Explore with Joshua", free Unsplash licence; attribution not required). A night-blue overlay keeps the headline readable (WCAG contrast) and ties the photo to the palette. Until the image is saved into `web/public`, it loads from Unsplash's CDN; without network the hero falls back to the Deep colour, so the demo still works offline.
 
 ## 2. UX principles (Norman, user-centred design)
 
@@ -32,7 +32,7 @@ How Don Norman's principles show up in concrete decisions:
 
 | Principle | What we do | Where |
 |---|---|---|
-| **Visibility** | Every step says where you are ("2 of 3") and shows a segmented progress bar. Sign in and Get started are always top right. | Sign-up, loan request, landing header |
+| **Visibility** | Every step says where you are ("2 of 3") and shows a segmented progress bar. Sign in is always top right. | Sign-up, loan request, landing header |
 | **Feedback** | Selected cards get a filled border and a check mark; buttons show a spinner while working; an import shows a live progress bar; toasts confirm saves. | `Option`, `NextButton`, data step |
 | **Constraints** | Continue stays disabled until the step is valid, with a hint that says what is missing. Inputs only accept what fits: the amount takes digits and formats itself (`250'000`), the UID formats itself (`CHE-123.456.789`). Ineligible companies are shown with the reason, not hidden. | All flows |
 | **Mapping** | Back on the left, Continue on the right, in the same place on every step. Browser Back goes one step back, because each step has its own URL. | `FlowCard` |
@@ -40,7 +40,7 @@ How Don Norman's principles show up in concrete decisions:
 | **Affordance and signifiers** | Links are underlined (terms, privacy, "Edit"); option cards lift on hover; the drop zone has a dashed border. | Everywhere |
 | **Error prevention and recovery** | Register lookup instead of typing; inline validation; "Save and exit" keeps a draft; terms open in a new tab so the form is not lost; sign-up progress survives a reload. | Sign-up, loan request |
 | **Recognition over recall** | Type a few letters, pick the company from the list; the register fills legal form, seat and founding year; industry and size are suggested. | Sign-up step 1 and 2 |
-| **Conceptual model** | The landing page explains the model in three steps (profile → matching lenders → compare and choose) and says plainly that Archia never lends and never holds money. | Landing page |
+| **Conceptual model** | Sign-up and loan request follow the real order of work: company, login, then amount, purpose, figures, send. The review step says plainly that matching lenders see the company and its full profile. | Sign-up, loan request |
 
 Also: one primary action per screen; plain language (no jargon without explanation); targets at least 44 px high; keyboard and screen-reader support (WAI-ARIA combobox, radiogroups, `aria-live` progress); visible focus ring.
 
@@ -50,7 +50,7 @@ Also: one primary action per screen; plain language (no jargon without explanati
 
 ```mermaid
 flowchart LR
-  L[Landing page] -->|Get started| S1[1 Find your company]
+  L[Landing page] -->|Sign up| S1[1 Find your company]
   S1 --> S2[2 About your company]
   S2 --> S3[3 Create your account]
   S3 --> R1[Loan 1: amount and term]
@@ -62,14 +62,14 @@ flowchart LR
 
 | Screen | Route | What the audience sees |
 |---|---|---|
-| **Landing** | `/` | Matterhorn hero, "Business loans, made simple and transparent", Get started (primary) and How it works; Sign in and Get started top right; three steps; CHF 300'000 × 1 % = CHF 3'000 a year example; for companies / for lenders; trust facts; footer with Privacy and Terms. Signed-in users skip it. |
+| **Landing** | `/` | Matterhorn photo, "Business loans, made simple and transparent", one line of text, one **Sign up** button. Logo left, **Sign in** top right. Nothing else. Signed-in users skip it. |
 | **Sign-up 1 · Find your company** | `/signup` | Type "Muster": a dropdown lists companies from the commercial register (demo data) with UID, seat and legal form, like an address field. Arrow keys and Enter work. "Enter company details manually" as a fallback. |
 | **Sign-up 2 · About your company** | `/signup?step=2` | Register facts read-only (legal form, UID, seat, founded, status); industry and size prefilled and editable. |
 | **Sign-up 3 · Create your account** | `/signup?step=3` | First and last name, business email, password with show/hide, optional invitation code, and "I accept the <u>Terms of Use</u> and the <u>Privacy Policy</u>" with both underlined and opening in a new tab. |
 | **Loan 1 · Amount and term** | `/sme/loans/new` | One text box for the amount (CHF 50'000 to 5'000'000, formatted while typing), term chips, illustrative monthly instalment. |
 | **Loan 2 · Purpose** | `?step=2` | Eight purpose cards with icons; optional collateral chips. |
 | **Loan 3 · Financial figures** | `?step=3` | Choose any source: bexio, Abacus, Banana, other software, Excel or CSV upload, annual report PDF (with AI consent), ask your accountant, or sample data. |
-| **Loan 4 · Check and send** | `?step=4` | Summary with Edit links per row, consent with a link to what lenders see, Request offers. |
+| **Loan 4 · Check and send** | `?step=4` | Summary with Edit links per row; consent to share the company profile and all figures with matching lenders (companies must disclose everything to apply); Request offers. |
 
 Lenders and accountants sign up on a single card (`/signup?type=lender`, `/signup?type=accountant`).
 
@@ -101,7 +101,7 @@ The same company can be signed up more than once (the prototype does not enforce
 | Tokens, components, page styles | `web/app/globals.css` |
 | Fonts, metadata, favicon | `web/app/layout.tsx`, `web/app/icon.svg` |
 | Wordmark and app icon | `web/components/Icon.tsx` (`Logo`, `Arc`, `AppMark`) |
-| Landing, legal pages, public header and footer, sign-in layout | `web/app/page.tsx`, `web/app/privacy`, `web/app/terms`, `web/components/PublicChrome.tsx` |
+| Landing, legal pages, public header, sign-in layout | `web/app/page.tsx`, `web/app/privacy`, `web/app/terms`, `web/components/PublicChrome.tsx` |
 | Flow building blocks | `web/components/Flow.tsx` |
 | Sign-up and register search | `web/app/signup/page.tsx`, `web/components/CompanySearch.tsx`, `web/lib/registry.ts`, `web/app/api/registry/route.ts` |
 | Loan request | `web/app/(app)/sme/loans/new/page.tsx`, `web/lib/client/sources.ts` |

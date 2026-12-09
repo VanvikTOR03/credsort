@@ -159,7 +159,7 @@ function Page() {
                 <div className="grow"><div className="nm">{sourceName}{chosen?.detail ? ` · ${chosen.detail}` : ""}</div><div className="meta">Figures up to {date(latest?.last_period_end)} imported</div></div>
                 <button type="button" className="inline-link" onClick={() => setChanging(true)}>Use another source</button>
               </div>
-              <span className="source-note"><Icon name="check" />Your figures are ready. Lenders see them without your company name.</span>
+              <span className="source-note"><Icon name="check" />Your figures are ready.</span>
             </div>
           ) : importing ? (
             <div className="stack-s" aria-live="polite">
@@ -216,7 +216,7 @@ function Page() {
       )}
 
       {step === 4 && (
-        <FlowCard label={label} step={4} total={4} title="Check and send" lede="Matching lenders see your request without your company name. You decide later who gets to know you."
+        <FlowCard label={label} step={4} total={4} title="Check and send" lede="Matching lenders see your company and your full profile, so they can make an offer."
           onSubmit={() => hasData && agree && !busy && submit()}
           actions={<><BackButton onClick={() => router.back()} /><NextButton disabled={!hasData || !agree} busy={busy}>Request offers</NextButton></>}>
           <div className="summary">
@@ -227,7 +227,7 @@ function Page() {
             <div><span className="k">Figures</span><span className="v">{hasData ? sourceName : "Missing"}</span><button type="button" className="inline-link" onClick={() => go(3)}>{hasData ? "Edit" : "Add"}</button></div>
           </div>
           <div className="note"><Icon name="info" /><div>About <b>{chf(monthly)}</b> a month at an illustrative 3.0% a year. Lenders send indicative offers, usually within a few days.</div></div>
-          <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /><span>Share my profile with matching lenders. They see my figures without my company name until I choose to continue. <a href="/privacy#lenders" target="_blank" rel="noopener">What lenders see</a></span></label>
+          <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /><span>Share my company profile and all figures with matching lenders. <a href="/privacy#lenders" target="_blank" rel="noopener">What lenders see</a></span></label>
           <ErrorNote error={err} />
         </FlowCard>
       )}

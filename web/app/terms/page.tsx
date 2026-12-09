@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PublicHeader, SiteFooter } from "@/components/PublicChrome";
+import { PublicHeader } from "@/components/PublicChrome";
 
 export const metadata: Metadata = { title: "Terms of Use" };
 
@@ -36,7 +36,6 @@ export default function Terms() {
         <h2 id="law">Applicable law</h2>
         <p>Swiss law applies. Place of jurisdiction is St. Gallen, Switzerland. This is a student prototype (HSG FinTech) and the text is a draft.</p>
       </main>
-      <SiteFooter />
     </>
   );
 }

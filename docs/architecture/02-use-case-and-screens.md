@@ -53,7 +53,7 @@ After selection, the lender and the SME complete the loan **directly** (contract
 
 | # | Screen | Purpose | Key content and actions | Service(s) | Priority |
 |---|---|---|---|---|---|
-| S0 | **Landing page** | Explain the service to visitors | Headline, Get started, Sign in top right, three steps, rate example, for companies / for lenders, trust facts, Privacy and Terms ([ADR-0033](../adr/0033-public-front-door-and-guided-onboarding.md)) | Web | P0 |
+| S0 | **Landing page** | Explain the service to visitors | Headline, one line of text, Sign up button; logo left, Sign in top right ([ADR-0033](../adr/0033-public-front-door-and-guided-onboarding.md)) | Web | P0 |
 | S1 | **Sign-up & company onboarding** (3 steps) | Account and company | 1 find the company in the commercial register (type-ahead; demo list instead of Zefix) with eligibility check; 2 register facts read-only, industry and size; 3 name, business email, password, optional invitation code, terms and privacy (linked). KYB status | Identity (+ register lookup in the BFF) | P0 |
 | S2 | **Fees** | What the SME pays, and when | "You pay only if a loan is funded"; expected fee per offer (signed quote); charges with status (payable after 14 days, held, cancelled); amounts **TBD** until decided | Billing | P0 (display) |
 | S3 | **Data connection** | Bring accounting data in | Any source: bexio (OAuth), Abacus, Banana, other software, Excel/CSV, annual report PDF (AI reading with consent), ask the accountant, sample data. Prototype: all except the bexio adapter are simulated with the synthetic import. Import progress, last update, retry | Accounting Integration | P0 |

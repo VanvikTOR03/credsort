@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PublicHeader, SiteFooter } from "@/components/PublicChrome";
+import { PublicHeader } from "@/components/PublicChrome";
 
 export const metadata: Metadata = { title: "Privacy Policy" };
 
@@ -31,7 +31,7 @@ export default function Privacy() {
         <p>We use your data to build a standardised company profile, to check which lenders' criteria your request fits, to show you indicative offers and to keep the platform secure. If you agree, an AI assistant helps read uploaded documents; it explains results but does not decide on them.</p>
 
         <h2 id="lenders">What lenders see</h2>
-        <p>Lenders whose criteria match your request see your figures without your company name. Your name and contact details are only shared with a lender after you decide to continue with that lender. You can see and change what is shared at any time under Privacy in your account.</p>
+        <p>When you request financing, lenders whose criteria match your request see your company name and your full profile, including all figures you provided. Lenders need this to assess the request. You can see who accessed your data at any time under Privacy in your account.</p>
 
         <h2 id="where">Where it is stored</h2>
         <p>Your data is stored and processed in Switzerland. Service providers who help us operate the platform are bound by contract to the same standard.</p>
@@ -45,7 +45,6 @@ export default function Privacy() {
         <h2 id="contact">Contact</h2>
         <p>Questions about privacy: privacy@archia.example. This is a student prototype (HSG FinTech); the address is a placeholder.</p>
       </main>
-      <SiteFooter />
     </>
   );
 }

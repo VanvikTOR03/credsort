@@ -105,13 +105,13 @@ Wait for `seed done`.
 cd web && npm run dev
 ```
 
-Open **http://localhost:3000**: the landing page. **Get started** opens the company sign-up (type `Muster` to pick a fictitious company from the demo commercial register). **Sign in** has a **Demo** link for one-click, pre-made synthetic companies and lenders.
+Open **http://localhost:3000**: the landing page. **Sign up** opens the company sign-up (type `Muster` to pick a fictitious company from the demo commercial register). **Sign in** has a **Demo** link for one-click, pre-made synthetic companies and lenders.
 
 ### Demo walkthrough
 
 | Step | Sign in as | Do |
 |---|---|---|
-| 1 | Get started on the landing page (or Anna Keller) | Find *Muster Metallbau AG*, create the account, request a loan: amount, purpose, any data source (simulated), send |
+| 1 | Sign up on the landing page (or Anna Keller) | Find *Muster Metallbau AG*, create the account, request a loan: amount, purpose, any data source (simulated), send |
 | 2 | Sandra Huber (lender) | Open the match, send an offer |
 | 3 | The company | See anonymous offers, pay the demo CHF 190, see names, choose one |
 | 4 | Sandra Huber | Confirm the payout |

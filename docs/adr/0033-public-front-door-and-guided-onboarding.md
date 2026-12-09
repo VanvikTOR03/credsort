@@ -16,7 +16,7 @@ The product is renamed Archia. Visitors used to land on a sign-in form with no e
 
 We will:
 
-1. Serve a public **landing page** at `/` for visitors (one message, one primary action, Sign in top right). Signed-in users are redirected to their home as before.
+1. Serve a minimal public **landing page** at `/` for visitors: headline, one line of text, one Sign up button, Sign in top right. Signed-in users are redirected to their home as before.
 2. Run company sign-up as a **three-step wizard** (find company, confirm details, create login) and the loan request as a **four-step wizard** (amount and term, purpose, financial figures, review), built from shared components (`components/Flow.tsx`). Each step has its own URL.
 3. Look companies up in the **commercial register** through a BFF route, `GET /api/registry?q=`. In the prototype it answers from a fictitious list (`lib/registry.ts`); in production it calls Zefix with the same response shape. Eligibility (AG or GmbH, two closed financial years, active) is checked and explained at this step.
 4. Offer **any financial data source** in the loan request (accounting software, Excel/CSV, annual report PDF, accountant, sample data). In the prototype all of them run the synthetic import through the real accounting pipeline, and the screen says so.
@@ -33,7 +33,7 @@ We will:
 
 ## Consequences
 
-**Positive:** the demo tells the story from the first screen; fewer typing errors in company data; constraints are explained instead of failing at submit; one flow pattern for future wizards (lender onboarding, document requests).
+**Positive:** a clear entry point with one action; fewer typing errors in company data; constraints are explained instead of failing at submit; one flow pattern for future wizards (lender onboarding, document requests).
 
 **Negative / trade-offs:** the simulated sources could be mistaken for real integrations, so every simulated screen carries a note. The hero photo loads from Unsplash's CDN until it is saved locally. The identity service does not yet enforce one organisation per UID; production needs that check (with a claim flow for an already registered company).
 
