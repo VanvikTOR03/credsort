@@ -8,9 +8,13 @@
 export type RegistryCompany = {
   name: string; uid: string; legalForm: "AG" | "GmbH" | "Einzelunternehmen"; seat: string; canton: string; founded: number;
   status: "ACTIVE" | "LIQUIDATION"; industry: string; employees: number;
+  /** Synthetic accounting data set the demo import uses for this company (default: muster). */
+  dataset?: "muster" | "alpina" | "pixelwerk" | "baeckerei";
 };
 
 export const REGISTRY: RegistryCompany[] = [
+  // Live demo company: sign up as this bakery in front of an audience. Its figures land in category B and the assistant knows its story.
+  { name: "Müller Bäckerei GmbH", uid: "CHE-318.462.957", legalForm: "GmbH", seat: "St. Gallen", canton: "SG", founded: 1987, status: "ACTIVE", industry: "retail", employees: 25, dataset: "baeckerei" },
   { name: "Muster Metallbau AG", uid: "CHE-412.587.903", legalForm: "AG", seat: "St. Gallen", canton: "SG", founded: 2014, status: "ACTIVE", industry: "manufacturing", employees: 25 },
   { name: "Muster Holzbau GmbH", uid: "CHE-356.104.228", legalForm: "GmbH", seat: "Herisau", canton: "AR", founded: 2011, status: "ACTIVE", industry: "construction", employees: 25 },
   { name: "Bergblick Bau AG", uid: "CHE-281.640.517", legalForm: "AG", seat: "Chur", canton: "GR", founded: 2006, status: "ACTIVE", industry: "construction", employees: 100 },
@@ -39,6 +43,9 @@ export function searchRegistry(q: string, limit = 6): RegistryCompany[] {
     .sort((a, b) => Number(!fold(a.name).startsWith(k)) - Number(!fold(b.name).startsWith(k)) || a.name.localeCompare(b.name))
     .slice(0, limit);
 }
+
+/** Demo import: the synthetic data set for a company name from the register (accent-insensitive), else the manufacturer. */
+export const datasetFor = (name: string) => REGISTRY.find((c) => fold(c.name) === fold(name))?.dataset ?? "muster";
 
 export const CURRENT_YEAR = 2026;
 /** Eligibility from the business model (v5): AG or GmbH, at least two closed financial years, active. Returns the reason if not. */

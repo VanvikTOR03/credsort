@@ -1,4 +1,4 @@
-"""Synthetic accounting data: three internally consistent fictional SMEs with different risk profiles (ADR-0003, ADR-0024).
+"""Synthetic accounting data: four internally consistent fictional SMEs with different risk profiles (ADR-0003, ADR-0024).
 
 Deterministic: the same dataset and `as_of` always yield the byte-identical ledger. Double-entry by construction.
 """
@@ -32,6 +32,10 @@ PROFILES = {
     "alpina": dict(label="Alpina Gastro GmbH", revenue=1_100_000, growth=-0.03, cogs=0.33, personnel=0.43, opex=0.20, fixed=450_000, dep_rate=0.12,
                    inventory=28_000, lt_debt=520_000, st_debt=60_000, rate=0.032, share_capital=20_000, cash=25_000, other_cl=0.04,
                    dividend=0.0, tax=0.13, capex=0.0),
+    # family bakery (demo sign-up company): thin margins, a financed oven line, yearly payout to the family; lands in category B
+    "baeckerei": dict(label="Müller Bäckerei GmbH", revenue=1_650_000, growth=0.03, cogs=0.30, personnel=0.43, opex=0.155, fixed=560_000, dep_rate=0.10,
+                      inventory=30_000, lt_debt=540_000, st_debt=0, rate=0.032, share_capital=40_000, cash=60_000, other_cl=0.08,
+                      dividend=0.045, tax=0.13, capex=0.09),
     # fast-growing but thinly capitalised software studio
     "pixelwerk": dict(label="Pixelwerk Studio GmbH", revenue=720_000, growth=0.22, cogs=0.10, personnel=0.63, opex=0.20, fixed=60_000, dep_rate=0.25,
                       inventory=0, lt_debt=70_000, st_debt=0, rate=0.03, share_capital=40_000, cash=60_000, other_cl=0.10,

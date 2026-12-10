@@ -105,6 +105,8 @@ def main() -> int:
     if "--no-seed" not in sys.argv:
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / "seed.py")], env=base_env, cwd=ROOT)
         print("seed " + ("done" if r.returncode == 0 else f"FAILED ({r.returncode})"), flush=True)
+        if "--no-bots" not in sys.argv:  # demo lenders that put in offers on new requests by themselves (log: .dev/logs/demo-lenders.log)
+            spawn("demo-lenders", ROOT / "scripts", [sys.executable, str(ROOT / "scripts" / "demo_lenders.py")], {})
     (DEV / "ready").write_text("1")
     while True:
         dead = [n for n, p in procs if p.poll() is not None]

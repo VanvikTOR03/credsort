@@ -22,7 +22,7 @@ from .plugins.registry import encrypt_token
 
 class ConnectionCreate(BaseModel):
     source_type: Literal["SYNTHETIC", "BEXIO"]
-    dataset: Literal["muster", "alpina", "pixelwerk"] = "muster"
+    dataset: Literal["muster", "alpina", "pixelwerk", "baeckerei"] = "muster"
 
 
 class ImportStart(BaseModel):

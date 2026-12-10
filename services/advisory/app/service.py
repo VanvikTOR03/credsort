@@ -16,6 +16,7 @@ from credsort_common.lifecycle import finish_deletion
 from credsort_common.security import AccessContext
 
 from .domain import text as T
+from .domain.companies import company_context
 from .plugins.models import LanguageModel
 
 SVC = "advisory"
@@ -75,6 +76,9 @@ def chat(db: Database, intel, billing, chain: list[LanguageModel], ctx: AccessCo
     if "ADVISOR" not in entitlements_for(db, billing, ctx):
         raise Forbidden("this feature is not part of your plan", code="feature_not_included")
     context = intel.get(f"/internal/v1/assessments/{assessment_id}/advisory-context", ctx=ctx)
+    company = company_context(ctx.org_name)
+    if company:  # demo companies come with background on the business, so the coach can be specific (the prompt is unchanged)
+        context = {**context, "company": company}
     owner_numbers = [{"value": str(n)} for m in messages if m["role"] == "user" for n in T.numbers_in(m["content"])]  # numbers the owner typed may be repeated
     guard_context = {**context, "owner_numbers": owner_numbers}
     org = ctx.effective_org_id

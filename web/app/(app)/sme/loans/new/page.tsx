@@ -8,6 +8,7 @@ import { BackButton, FlowCard, FlowPage, NextButton, Option, WheelField } from "
 import { useSession, useToast } from "@/components/Providers";
 import { chf, date } from "@/lib/format";
 import { monthlyAnnuity } from "@/lib/loan";
+import { datasetFor } from "@/lib/registry";
 import { DIRECT, PLUGINS, chosenSource, rememberSource, type ChosenSource, type Source } from "@/lib/client/sources";
 
 /*
@@ -89,7 +90,7 @@ function Page() {
     setConnecting(true);
     try {
       await new Promise((r) => setTimeout(r, 900)); // the time a real OAuth hand-off or upload would take
-      const c = await api("accounting", "/v1/connections", { method: "POST", body: { source_type: "SYNTHETIC", dataset: "muster" } });
+      const c = await api("accounting", "/v1/connections", { method: "POST", body: { source_type: "SYNTHETIC", dataset: datasetFor(session!.actingFor?.name ?? session!.org.name) } });
       await api("accounting", "/v1/import-jobs", { method: "POST", body: { connection_id: c.id } });
       const ch = { key: src.key, name: src.name, detail }; rememberSource(org, ch); setChosen(ch); setChanging(false); setPick(null); setPlugins(false); setFile(null);
       invalidate(); toast(src.kind === "person" ? "Request sent. In this demo your accountant answers right away." : `${src.name}: importing your figures`);

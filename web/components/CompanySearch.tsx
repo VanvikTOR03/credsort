@@ -51,7 +51,7 @@ export function CompanySearch({ onPick, autoFocus }: { onPick: (c: RegistryCompa
       <label className="lbl" htmlFor={`${id}-in`}>Company name or UID</label>
       <div className="in-wrap lead">
         <Icon name="search" className="in-ic" />
-        <input id={`${id}-in`} className="in" value={q} autoFocus={autoFocus} autoComplete="off" spellCheck={false} placeholder="e.g. Muster Metallbau or CHE-412.587.903"
+        <input id={`${id}-in`} className="in" value={q} autoFocus={autoFocus} autoComplete="off" spellCheck={false} placeholder="e.g. Müller Bäckerei or CHE-318.462.957"
           role="combobox" aria-expanded={show} aria-controls={`${id}-list`} aria-autocomplete="list" aria-activedescendant={show && res[active] ? `${id}-o${active}` : undefined}
           onChange={(e) => setQ(e.target.value)} onFocus={() => setOpen(true)} onKeyDown={key} />
         {busy && <span className="in-btn" aria-hidden="true"><span className="spinner" style={{ width: 15, height: 15 }} /></span>}

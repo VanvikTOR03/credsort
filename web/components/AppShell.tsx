@@ -42,7 +42,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const acting = s.actingFor;
   const kind = acting ? "SME" : s.org.type;
   const nav = NAV[kind] ?? NAV.SME;
-  const unread = useApi<{ unread: number }>("notification", "/v1/notifications", { refresh: 20000 });
+  const unread = useApi<{ unread: number; items: { title: string; read_at: string | null }[] }>("notification", "/v1/notifications", { refresh: 5000 });
+  // A new notification (an offer, a payout) pops up as a toast wherever the user is, and refreshes the page's data.
+  const seen = useRef<number | null>(null);
+  useEffect(() => {
+    const n = unread.data?.unread;
+    if (n == null) return;
+    if (seen.current != null && n > seen.current) { toast(unread.data!.items.find((x) => !x.read_at)?.title ?? "New notification"); invalidate("marketplace"); }
+    seen.current = n;
+  }, [unread.data]);
   const [menu, setMenu] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   // Focus mode: the loan request brings its own minimal header (logo and "Save and exit"), so the app chrome steps aside.
