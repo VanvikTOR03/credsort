@@ -2,6 +2,7 @@
 import Link from "next/link";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
 import { Icon, Tile } from "./Icon";
 
 /** Go to the previous page in this tab; if there is none (page opened directly), go to `fallback`. */
@@ -89,23 +90,27 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
 }
 
 /** Modal sheet. `closeButton` adds an X in the top right corner (Escape and a click outside always close it). */
-export function Sheet({ open, onClose, title, children, closeButton }: { open: boolean; onClose: () => void; title?: string; children: React.ReactNode; closeButton?: boolean }) {
+/** A pop-up window. Every one has Back at the top (closes it, or runs onBack, e.g. to return from a confirm step to the details). */
+export function Sheet({ open, onClose, title, children, closeButton, onBack }: { open: boolean; onClose: () => void; title?: string; children: React.ReactNode; closeButton?: boolean; onBack?: () => void }) {
   useEffect(() => {
     if (!open) return;
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k); document.body.style.overflow = "hidden";
     return () => { window.removeEventListener("keydown", k); document.body.style.overflow = ""; };
   }, [open, onClose]);
-  if (!open) return null;
-  return (
+  if (!open || typeof document === "undefined") return null;
+  // Rendered on <body>: inside the page's slide-in animation it would sit below the bottom tab bar and hide its own buttons.
+  return createPortal(
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
         <div className="grabber" />
+        <button type="button" className="back sheet-back" onClick={onBack ?? onClose}><Icon name="back" />Back</button>
         {closeButton && <button type="button" className="sheet-close" onClick={onClose} aria-label="Close"><Icon name="x" /></button>}
         {title && <h2 className="t-title" style={{ marginBottom: 14 }}>{title}</h2>}
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

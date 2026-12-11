@@ -7,6 +7,7 @@ import { useSession, useToast } from "./Providers";
 import { invalidate, useApi } from "@/lib/client/api";
 import { BackLink, Button } from "./ui";
 import { Assistant } from "./Assistant";
+import { NotificationStack, type Note } from "./NotificationStack";
 
 type NavItem = { href: string; label: string; icon: string };
 const NAV: Record<string, NavItem[]> = {
@@ -42,15 +43,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const acting = s.actingFor;
   const kind = acting ? "SME" : s.org.type;
   const nav = NAV[kind] ?? NAV.SME;
-  const unread = useApi<{ unread: number; items: { title: string; read_at: string | null }[] }>("notification", "/v1/notifications", { refresh: 5000 });
-  // A new notification (an offer, a payout) pops up as a toast wherever the user is, and refreshes the page's data.
-  const seen = useRef<number | null>(null);
-  useEffect(() => {
-    const n = unread.data?.unread;
-    if (n == null) return;
-    if (seen.current != null && n > seen.current) { toast(unread.data!.items.find((x) => !x.read_at)?.title ?? "New notification"); invalidate("marketplace"); }
-    seen.current = n;
-  }, [unread.data]);
+  const unread = useApi<{ unread: number; items: Note[] }>("notification", "/v1/notifications", { refresh: 4000 });
+  // New offers, unlocks and payouts slide in as banners on every screen and stay until opened or dismissed.
+  const notes = <NotificationStack org={s.actingFor?.id ?? s.org.id} items={unread.data?.items} />;
   const [menu, setMenu] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   // Focus mode: the loan request brings its own minimal header (logo and "Save and exit"), so the app chrome steps aside.
@@ -68,9 +63,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     invalidate(); await reload(); router.push("/fiduciary"); toast("Back to your clients");
   }
 
-  if (focus) return <>{children}</>;
+  if (focus) return <>{children}{notes}</>;
   return (
     <div className="shell">
+      {notes}
       <header className="topbar">
         <div className="container">
           <Logo />

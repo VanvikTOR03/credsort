@@ -5,6 +5,7 @@ import { useSession } from "@/components/Providers";
 import { Button, Card, List, PageHeader, Row, Section, Skeleton } from "@/components/ui";
 import { RangeBar } from "@/components/RangeBar";
 import { Tile } from "@/components/Icon";
+import { CompanyProfile } from "@/components/CompanyProfile";
 import { CATEGORY } from "@/lib/labels";
 import { daysLeft } from "@/lib/format";
 import { fairRange, fmtRange } from "@/lib/loan";
@@ -37,7 +38,8 @@ export default function SmeHome() {
     <div className="stack-l">
       <PageHeader title={s.actingFor ? s.actingFor.name : s.org.name} />
       {loading ? <Skeleton h={160} r={16} /> : (
-        <>
+        <div className="home-grid">
+          <div className="stack-l">
           <Card className="hstack spread wrap enter">
             <div className="hstack" style={{ gap: 16 }}><Tile name={next.icon} size="lg" /><span className="t-title">{next.title}</span></div>
             <Button href={next.href}>{next.cta}</Button>
@@ -65,7 +67,9 @@ export default function SmeHome() {
               <Row icon="receipt" title="Fees" href="/sme/fees" />
             </List>
           </Section>
-        </>
+          </div>
+          <CompanyProfile orgId={s.actingFor?.id ?? s.org.id} name={s.actingFor ? s.actingFor.name : s.org.name} />
+        </div>
       )}
     </div>
   );

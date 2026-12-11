@@ -10,11 +10,16 @@ export type RegistryCompany = {
   status: "ACTIVE" | "LIQUIDATION"; industry: string; employees: number;
   /** Synthetic accounting data set the demo import uses for this company (default: muster). */
   dataset?: "muster" | "alpina" | "pixelwerk" | "baeckerei";
+  /** What the company does, in words (more specific than the industry). */
+  activity?: string;
+  /** Operating address, as the register lists it (fictional). */
+  address?: { street: string; number: string; postalCode: string; city: string; municipality: string };
 };
 
 export const REGISTRY: RegistryCompany[] = [
   // Live demo company: sign up as this bakery in front of an audience. Its figures land in category B and the assistant knows its story.
-  { name: "Müller Bäckerei GmbH", uid: "CHE-318.462.957", legalForm: "GmbH", seat: "St. Gallen", canton: "SG", founded: 1987, status: "ACTIVE", industry: "retail", employees: 25, dataset: "baeckerei" },
+  { name: "Müller Bäckerei GmbH", uid: "CHE-318.462.957", legalForm: "GmbH", seat: "St. Gallen", canton: "SG", founded: 1987, status: "ACTIVE", industry: "retail", employees: 25, dataset: "baeckerei",
+    activity: "Bakery and confectionery", address: { street: "Bäckergasse", number: "12", postalCode: "9000", city: "St. Gallen", municipality: "St. Gallen" } },
   { name: "Muster Metallbau AG", uid: "CHE-412.587.903", legalForm: "AG", seat: "St. Gallen", canton: "SG", founded: 2014, status: "ACTIVE", industry: "manufacturing", employees: 25 },
   { name: "Muster Holzbau GmbH", uid: "CHE-356.104.228", legalForm: "GmbH", seat: "Herisau", canton: "AR", founded: 2011, status: "ACTIVE", industry: "construction", employees: 25 },
   { name: "Bergblick Bau AG", uid: "CHE-281.640.517", legalForm: "AG", seat: "Chur", canton: "GR", founded: 2006, status: "ACTIVE", industry: "construction", employees: 100 },
@@ -43,6 +48,9 @@ export function searchRegistry(q: string, limit = 6): RegistryCompany[] {
     .sort((a, b) => Number(!fold(a.name).startsWith(k)) - Number(!fold(b.name).startsWith(k)) || a.name.localeCompare(b.name))
     .slice(0, limit);
 }
+
+/** The register entry for a company name (accent- and case-insensitive). */
+export const registryEntry = (name: string) => REGISTRY.find((c) => fold(c.name) === fold(name));
 
 /** Demo import: the synthetic data set for a company name from the register (accent-insensitive), else the manufacturer. */
 export const datasetFor = (name: string) => REGISTRY.find((c) => fold(c.name) === fold(name))?.dataset ?? "muster";

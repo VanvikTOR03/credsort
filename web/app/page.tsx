@@ -18,7 +18,7 @@ export default async function Index() {
       <section className="hero" aria-labelledby="hero-title">
         <div className="container">
           <h1 id="hero-title">Business loans, made <em>simple</em> and <em>transparent</em>.</h1>
-          <p className="lead">One profile. Offers from matching lenders, side by side.</p>
+          <p className="lead">One profile, many lenders. Choose the best for you.</p>
           <div className="cta"><Link href="/signup" className="btn light lg">Sign up<Icon name="arrow" className="arrow" /></Link></div>
         </div>
       </section>
